@@ -4,460 +4,469 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071b22">
+<meta name="theme-color" content="#061511">
 <title>RTU DISCUSSION ROOM</title>
 
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 
 :root{
-  --green:#00d6a0;
-  --bg:#06151c;
-  --card:#10252e;
-  --muted:#91a7b0;
+ --green:#00e0a1;
+ --green2:#00a879;
+ --bg:#061511;
+ --card:#10231d;
+ --muted:#91a69d;
 }
 
 body{
-  margin:0;
-  min-height:100vh;
-  padding:22px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-family:Arial,sans-serif;
-  color:#fff;
-  background:
-    radial-gradient(circle at 15% 15%,#075b5140,transparent 35%),
-    radial-gradient(circle at 90% 85%,#007c9840,transparent 35%),
-    linear-gradient(145deg,#06151c,#0b2029,#07151d);
-  overflow-x:hidden;
+ min-height:100vh;
+ padding:22px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-family:Arial, sans-serif;
+ color:#fff;
+ background:
+ radial-gradient(ellipse at 10% 5%,#00b98225,transparent 38%),
+ radial-gradient(ellipse at 90% 90%,#00aaff18,transparent 38%),
+ linear-gradient(145deg,#04110e,#0a2119,#061511);
+ overflow-x:hidden;
 }
 
-.glow{
-  position:fixed;
-  width:230px;
-  height:230px;
-  border-radius:50%;
-  filter:blur(90px);
-  opacity:.25;
-  pointer-events:none;
+.orb{
+ position:fixed;
+ width:260px;height:260px;
+ border-radius:50%;
+ filter:blur(100px);
+ opacity:.25;
+ pointer-events:none;
 }
-.glow.one{background:#00d6a0;top:-80px;left:-80px}
-.glow.two{background:#008cff;bottom:-90px;right:-70px}
+.orb.one{background:#00e0a1;top:-100px;left:-100px}
+.orb.two{background:#008bff;bottom:-110px;right:-100px}
 
-.container{
-  position:relative;
-  width:100%;
-  max-width:440px;
-  padding:34px 27px 25px;
-  border:1px solid #ffffff17;
-  border-radius:25px;
-  background:linear-gradient(145deg,#142d37ed,#0b2029f5);
-  box-shadow:0 25px 80px #0009, inset 0 1px #ffffff12;
-  text-align:center;
-  overflow:hidden;
+.card{
+ position:relative;
+ width:100%;
+ max-width:430px;
+ padding:34px 28px 25px;
+ border:1px solid #ffffff18;
+ border-radius:26px;
+ background:linear-gradient(145deg,#142b22ee,#0b1c17f5);
+ box-shadow:0 28px 90px #0009,inset 0 1px #ffffff12;
+ overflow:hidden;
+ text-align:center;
 }
 
-.container:before{
-  content:"";
-  position:absolute;
-  top:0;left:0;right:0;
-  height:3px;
-  background:linear-gradient(90deg,transparent,#00d6a0,#00aaff,transparent);
+.card:before{
+ content:"";
+ position:absolute;
+ height:3px;
+ top:0;left:0;right:0;
+ background:linear-gradient(90deg,transparent,#00e0a1,#8affd5,transparent);
 }
 
 .logo{
-  width:82px;
-  height:82px;
-  margin:0 auto 17px;
-  border-radius:25px;
-  display:grid;
-  place-items:center;
-  font-size:35px;
-  background:linear-gradient(145deg,#00c99b,#007e73);
-  box-shadow:0 10px 30px #00b89445;
-  border:1px solid #ffffff35;
+ width:82px;height:82px;
+ margin:0 auto 18px;
+ display:grid;
+ place-items:center;
+ border-radius:25px;
+ font-size:36px;
+ background:linear-gradient(145deg,#00d99b,#007f62);
+ border:1px solid #ffffff35;
+ box-shadow:0 12px 35px #00d99b35;
 }
 
 .brand{
-  font-size:23px;
-  font-weight:800;
-  letter-spacing:1px;
-  margin:0;
+ font-size:24px;
+ font-weight:900;
+ letter-spacing:1.5px;
+ line-height:1.35;
 }
 .brand span{color:var(--green)}
 
 .tagline{
-  color:var(--muted);
-  font-size:13px;
-  margin-top:9px;
+ margin-top:8px;
+ color:var(--muted);
+ font-size:12px;
+ letter-spacing:1.5px;
 }
 
-.line{
-  height:1px;
-  background:linear-gradient(90deg,transparent,#ffffff25,transparent);
-  margin:25px 0;
+.divider{
+ height:1px;
+ margin:26px 0;
+ background:linear-gradient(90deg,transparent,#ffffff25,transparent);
 }
 
 .heading{
-  font-size:20px;
-  font-weight:700;
-  margin:0 0 8px;
+ font-size:22px;
+ font-weight:800;
+ margin-bottom:9px;
 }
 
-.description{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-  margin:0 0 22px;
+.subtitle{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.7;
+ margin-bottom:24px;
 }
 
-.field-label{
-  text-align:left;
-  display:block;
-  font-size:12px;
-  font-weight:bold;
-  color:#c9d9df;
-  margin-bottom:9px;
+.label{
+ display:block;
+ text-align:left;
+ margin-bottom:9px;
+ color:#c6d9ce;
+ font-size:12px;
+ font-weight:700;
+ letter-spacing:1px;
 }
 
-.input-wrap{
-  display:flex;
-  align-items:center;
-  gap:11px;
-  background:#071920;
-  border:1px solid #ffffff20;
-  border-radius:13px;
-  padding:0 14px;
-  transition:.25s;
+.inputbox{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:0 15px;
+ background:#061710;
+ border:1px solid #ffffff20;
+ border-radius:14px;
+ transition:.25s;
 }
 
-.input-wrap:focus-within{
-  border-color:var(--green);
-  box-shadow:0 0 0 3px #00d6a01b;
+.inputbox:focus-within{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #00e0a11c;
 }
 
-.input-wrap span{
-  font-size:19px;
-  color:var(--green);
+.input-icon{
+ color:var(--green);
+ font-size:22px;
 }
 
 input{
-  width:100%;
-  min-width:0;
-  padding:16px 0;
-  border:0;
-  outline:none;
-  color:white;
-  background:transparent;
-  font-size:15px;
+ width:100%;
+ min-width:0;
+ padding:17px 0;
+ color:#fff;
+ background:transparent;
+ border:0;
+ outline:0;
+ font-size:15px;
 }
 
-input::placeholder{color:#657c85}
+input::placeholder{color:#71877c}
 
 .hint{
-  text-align:left;
-  font-size:11px;
-  color:#80969f;
-  margin-top:9px;
-  line-height:1.5;
+ margin-top:9px;
+ text-align:left;
+ color:#81978b;
+ font-size:11px;
+ line-height:1.6;
 }
 
 button{
-  width:100%;
-  padding:16px;
-  margin-top:22px;
-  border:0;
-  border-radius:13px;
-  background:linear-gradient(100deg,#00bd91,#00a987);
-  color:#041a18;
-  font-size:14px;
-  font-weight:800;
-  letter-spacing:.6px;
-  cursor:pointer;
-  box-shadow:0 8px 25px #00b88b35;
-  transition:.2s;
+ width:100%;
+ margin-top:23px;
+ padding:17px;
+ border:0;
+ border-radius:14px;
+ color:#042018;
+ background:linear-gradient(100deg,#00e0a1,#00b987);
+ font-size:14px;
+ font-weight:900;
+ letter-spacing:1px;
+ cursor:pointer;
+ box-shadow:0 9px 28px #00c99135;
+ transition:.2s;
 }
 
 button:active{transform:scale(.98)}
-button:disabled{
-  opacity:.55;
-  cursor:not-allowed;
-  box-shadow:none;
-}
+button:disabled{opacity:.55;cursor:not-allowed}
 
 #result{
-  display:none;
-  margin-top:20px;
-  padding:14px;
-  border-radius:12px;
-  background:#071a21;
-  border:1px solid #ffffff16;
-  font-size:13px;
-  line-height:1.6;
-  color:#d7e8ed;
-  overflow-wrap:anywhere;
+ display:none;
+ margin-top:20px;
+ padding:16px;
+ border:1px solid #ffffff1c;
+ border-radius:14px;
+ background:#071710;
+ color:#d9eee4;
+ font-size:13px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
 }
 
 #result.show{display:block}
-#result.success{border-color:#00d6a055;color:#8df5d2}
-#result.error{border-color:#ff646455;color:#ffaaaa}
-#result.pending{border-color:#e9b64c55;color:#ffdb8b}
+#result.pending{border-color:#e7b64b66;color:#ffdc8b}
+#result.success{border-color:#00e0a166;color:#8df5c7}
+#result.error{border-color:#ff777766;color:#ffaaaa}
+
+.status-icon{
+ font-size:25px;
+ display:block;
+ margin-bottom:7px;
+}
+
+.features{
+ display:flex;
+ justify-content:center;
+ gap:17px;
+ flex-wrap:wrap;
+ margin-top:23px;
+ color:#9bb4a8;
+ font-size:11px;
+}
+
+.features span{white-space:nowrap}
 
 .footer{
-  margin-top:25px;
-  padding-top:17px;
-  border-top:1px solid #ffffff13;
-  color:#708993;
-  font-size:11px;
-  line-height:1.7;
+ margin-top:25px;
+ padding-top:17px;
+ border-top:1px solid #ffffff15;
+ color:#71877c;
+ font-size:11px;
+ line-height:1.8;
 }
 
-.secure{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  color:#8bc8b9;
-  margin-bottom:7px;
-}
+.secure{color:#8ed7b9}
 
 @media(max-width:480px){
-  body{padding:15px}
-  .container{padding:29px 21px 22px;border-radius:21px}
-  .brand{font-size:21px}
+ body{padding:15px}
+ .card{padding:30px 21px 23px;border-radius:23px}
+ .brand{font-size:22px}
 }
 </style>
 </head>
 
 <body>
+<div class="orb one"></div>
+<div class="orb two"></div>
 
-<div class="glow one"></div>
-<div class="glow two"></div>
+<main class="card">
 
-<main class="container">
+ <div class="logo">💬</div>
 
-  <div class="logo">💬</div>
+ <h1 class="brand">RTU <span>DISCUSSION</span><br>ROOM</h1>
+ <p class="tagline">CONNECT • SHARE • DISCUSS</p>
 
-  <h1 class="brand">RTU <span>DISCUSSION</span></h1>
-  <h1 class="brand">ROOM</h1>
+ <div class="divider"></div>
 
-  <div class="tagline">Connect • Communicate • Community</div>
+ <h2 class="heading">Welcome to RTU</h2>
+ <p class="subtitle">
+  Become a part of our community.<br>
+  Create your username to request membership.
+ </p>
 
-  <div class="line"></div>
+ <label class="label" for="username">YOUR USERNAME</label>
 
-  <h2 class="heading">Join Our Community</h2>
+ <div class="inputbox">
+  <span class="input-icon">＠</span>
+  <input id="username" type="text"
+   maxlength="20"
+   placeholder="Enter your username"
+   autocomplete="username">
+ </div>
 
-  <p class="description">
-    Create your username and send a membership request.
-    Admin approval is required before entering the chat.
-  </p>
+ <p class="hint">
+  3–20 characters. Use letters, numbers or underscore.
+ </p>
 
-  <label class="field-label" for="username">YOUR USERNAME</label>
+ <button id="sendBtn">REQUEST TO JOIN &nbsp; →</button>
 
-  <div class="input-wrap">
-    <span>＠</span>
-    <input
-      id="username"
-      type="text"
-      maxlength="20"
-      placeholder="Create your username"
-      autocomplete="username"
-    >
-  </div>
+ <div id="result"></div>
 
-  <div class="hint">
-    Use 3–20 characters. Letters, numbers and underscore only.
-  </div>
+ <div class="features">
+  <span>🔒 Secure Access</span>
+  <span>✦ Community Chat</span>
+ </div>
 
-  <button id="sendBtn">JOIN COMMUNITY →</button>
-
-  <div id="result"></div>
-
-  <div class="footer">
-    <div class="secure">🔒 Secure Member Registration</div>
-    <br>
-    © 2026 RTU DISCUSSION ROOM
-    <br>
-    A Community For Everyone
-  </div>
+ <div class="footer">
+  <div class="secure">● PRIVATE COMMUNITY • ADMIN APPROVAL</div>
+  <br>
+  © 2026 RTU DISCUSSION ROOM
+ </div>
 
 </main>
 
 <script type="module">
 import {
-  auth,
-  db,
-  signInAnonymously
+ auth,db,signInAnonymously
 } from "./firebase-config.js";
 
 import {
-  ref,
-  get,
-  set,
-  onValue
+ ref,get,set,onValue
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const usernameInput=document.getElementById("username");
-const result=document.getElementById("result");
 const sendBtn=document.getElementById("sendBtn");
+const result=document.getElementById("result");
 
 let currentUID=null;
 let openingChat=false;
-let requestListenerStarted=false;
+let listening=false;
 
 function showMessage(message,type=""){
-  result.textContent=message;
-  result.className="show "+type;
+ result.innerHTML="";
+ const icon=document.createElement("span");
+ icon.className="status-icon";
+ icon.textContent=type==="success"?"✓":type==="pending"?"◷":type==="error"?"!":"●";
+ result.appendChild(icon);
+ const text=document.createElement("span");
+ text.textContent=message;
+ result.appendChild(text);
+ result.className="show "+type;
 }
 
 function openChat(){
-  if(openingChat)return;
-  openingChat=true;
-  showMessage("Approved! Opening your chat...","success");
-  window.location.replace("./chat.html");
+ if(openingChat)return;
+ openingChat=true;
+ showMessage("Your membership is approved. Opening chat...","success");
+ setTimeout(()=>window.location.replace("./chat.html"),900);
 }
 
-async function checkMember(memberRef){
-  const snapshot=await get(memberRef);
+async function checkMember(){
+ const snap=await get(ref(db,"members/"+currentUID));
+ if(!snap.exists())return false;
 
-  if(!snapshot.exists())return false;
+ const member=snap.val();
 
-  const member=snapshot.val();
+ if(member.status==="approved"){
+  openChat();
+  return true;
+ }
 
-  if(member.status==="approved"){
-    openChat();
-    return true;
+ if(member.status==="removed"){
+  usernameInput.disabled=true;
+  sendBtn.disabled=true;
+  showMessage("Your membership has been removed. Please contact Admin.","error");
+  return true;
+ }
+
+ return false;
+}
+
+function listenForStatus(){
+ if(listening)return;
+ listening=true;
+
+ onValue(ref(db,"joinRequests/"+currentUID),snap=>{
+  if(!snap.exists())return;
+  const data=snap.val();
+
+  if(data.status==="pending"){
+   showMessage("Your request has been sent successfully. Please wait for Admin approval.","pending");
   }
+
+  if(data.status==="approved"){
+   showMessage("Congratulations! Your membership is approved.","success");
+   checkMember().catch(e=>showMessage(e.message,"error"));
+  }
+
+  if(data.status==="rejected"){
+   showMessage("Your request was rejected. Please contact Admin.","error");
+  }
+ });
+
+ onValue(ref(db,"members/"+currentUID),snap=>{
+  if(!snap.exists())return;
+  const member=snap.val();
+
+  if(member.status==="approved")openChat();
 
   if(member.status==="removed"){
-    usernameInput.disabled=true;
-    sendBtn.disabled=true;
-    showMessage("Your membership has been removed. Please contact Admin.","error");
-    return true;
+   showMessage("Your membership has been removed. Contact Admin.","error");
   }
-
-  return false;
-}
-
-function listenForApproval(uid){
-  if(requestListenerStarted)return;
-  requestListenerStarted=true;
-
-  const requestRef=ref(db,"joinRequests/"+uid);
-  const memberRef=ref(db,"members/"+uid);
-
-  onValue(requestRef,snapshot=>{
-    if(!snapshot.exists())return;
-
-    const data=snapshot.val();
-
-    if(data.status==="approved"){
-      showMessage("Your membership is approved! Opening chat...","success");
-      checkMember(memberRef).catch(error=>{
-        showMessage("Connection error: "+error.message,"error");
-      });
-    }else if(data.status==="pending"){
-      showMessage("Your request is waiting for Admin approval.","pending");
-    }else if(data.status==="rejected"){
-      showMessage("Your request was rejected. Please contact Admin.","error");
-    }
-  },error=>{
-    showMessage("Connection error: "+error.message,"error");
-  });
-
-  onValue(memberRef,snapshot=>{
-    if(!snapshot.exists())return;
-
-    const member=snapshot.val();
-
-    if(member.status==="approved")openChat();
-
-    if(member.status==="removed"){
-      showMessage("Your membership has been removed. Contact Admin.","error");
-    }
-  });
+ });
 }
 
 async function start(){
-  try{
-    showMessage("Connecting securely to RTU Community...");
+ try{
+  showMessage("Connecting securely to RTU Community...");
 
-    const user=auth.currentUser||
-      (await signInAnonymously(auth)).user;
+  const user=auth.currentUser||
+   (await signInAnonymously(auth)).user;
 
-    currentUID=user.uid;
+  currentUID=user.uid;
 
-    const memberRef=ref(db,"members/"+currentUID);
-    const requestRef=ref(db,"joinRequests/"+currentUID);
+  const memberSnap=await get(ref(db,"members/"+currentUID));
 
-    const alreadyApproved=await checkMember(memberRef);
-    if(alreadyApproved)return;
+  if(memberSnap.exists()){
+   const member=memberSnap.val();
 
-    const requestSnapshot=await get(requestRef);
+   if(member.status==="approved"){
+    openChat();
+    return;
+   }
 
-    if(requestSnapshot.exists()){
-      const request=requestSnapshot.val();
-
-      usernameInput.value=request.fullName||"";
-      usernameInput.disabled=true;
-      sendBtn.disabled=true;
-
-      if(request.status==="pending"){
-        showMessage("Your request is waiting for Admin approval.","pending");
-      }else if(request.status==="rejected"){
-        showMessage("Your request was rejected. Please contact Admin.","error");
-      }else if(request.status==="approved"){
-        showMessage("Approval received. Preparing your chat...","success");
-      }
-
-      listenForApproval(currentUID);
-    }else{
-      showMessage("Create your username and join the community.");
-      result.className="show";
-    }
-
-  }catch(error){
-    showMessage("Connection Error: "+error.message,"error");
+   if(member.status==="removed"){
+    usernameInput.disabled=true;
+    sendBtn.disabled=true;
+    showMessage("Your membership has been removed. Please contact Admin.","error");
+    return;
+   }
   }
+
+  const requestSnap=await get(ref(db,"joinRequests/"+currentUID));
+
+  if(requestSnap.exists()){
+   const request=requestSnap.val();
+   usernameInput.value=request.fullName||"";
+   usernameInput.disabled=true;
+   sendBtn.disabled=true;
+   sendBtn.textContent="REQUEST SUBMITTED ✓";
+
+   if(request.status==="pending"){
+    showMessage("Your request is waiting for Admin approval.","pending");
+   }else if(request.status==="rejected"){
+    showMessage("Your request was rejected. Please contact Admin.","error");
+   }else if(request.status==="approved"){
+    showMessage("Your request is approved. Opening chat...","success");
+   }
+
+   listenForStatus();
+  }else{
+   result.className="";
+   result.style.display="none";
+  }
+
+ }catch(error){
+  showMessage("Connection error: "+error.message,"error");
+ }
 }
 
 sendBtn.addEventListener("click",async()=>{
-  const username=usernameInput.value.trim();
+ const username=usernameInput.value.trim();
 
-  if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
-    showMessage("Please enter a valid username (3–20 letters, numbers or underscore).","error");
-    return;
-  }
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
+  showMessage("Please enter 3–20 characters using letters, numbers or underscore.","error");
+  return;
+ }
 
-  if(!currentUID){
-    showMessage("Please wait. Connecting to server...","pending");
-    return;
-  }
+ if(!currentUID){
+  showMessage("Please wait. Connecting to server...","pending");
+  return;
+ }
 
-  sendBtn.disabled=true;
-  sendBtn.textContent="SENDING REQUEST...";
+ sendBtn.disabled=true;
+ sendBtn.textContent="SENDING REQUEST...";
 
-  try{
-    const requestRef=ref(db,"joinRequests/"+currentUID);
+ try{
+  await set(ref(db,"joinRequests/"+currentUID),{
+   fullName:username,
+   status:"pending",
+   createdAt:Date.now()
+  });
 
-    await set(requestRef,{
-      fullName:username,
-      status:"pending",
-      createdAt:Date.now()
-    });
+  usernameInput.disabled=true;
+  sendBtn.textContent="REQUEST SUBMITTED ✓";
 
-    usernameInput.disabled=true;
-    sendBtn.textContent="REQUEST SENT ✓";
+  showMessage("Your request has been submitted. Please wait for Admin approval.","pending");
+  listenForStatus();
 
-    showMessage("Registration successful! Your request is waiting for Admin approval.","success");
-
-    listenForApproval(currentUID);
-
-  }catch(error){
-    sendBtn.disabled=false;
-    sendBtn.textContent="JOIN COMMUNITY →";
-    showMessage("Registration failed: "+error.message,"error");
-  }
+ }catch(error){
+  sendBtn.disabled=false;
+  sendBtn.textContent="REQUEST TO JOIN →";
+  showMessage("Registration failed: "+error.message,"error");
+ }
 });
 
 start();
