@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTU Admin Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container { max-width: 600px; margin: auto; }
+
+h1 { text-align: center; color: #38bdf8; }
+
+.box {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 7px;
+}
+
+button {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 5px 3px;
+}
+
+.login-btn, .approve {
+  background: #16a34a;
+  color: white;
+}
+
+.reject, .remove {
+  background: #dc2626;
+  color: white;
+}
+
+.logout { background: #475569; color: white; }
+
+.request, .memberCard {
+  background: #334155;
+  padding: 15px;
+  border-radius: 9px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.memberCard p { margin: 7px 0; }
+
+#message {
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.hidden { display: none; }
+
+.statusApproved { color: #4ade80; }
+.statusRemoved { color: #f87171; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>RTU ADMIN PANEL</h1>
+
+<div id="loginBox" class="box">
+  <h2>Admin Login</h2>
+
+  <input type="email" id="email" placeholder="Admin Email">
+  <input type="password" id="password" placeholder="Admin Password">
+
+  <button class="login-btn" id="loginBtn">LOGIN</button>
+  <div id="loginMessage"></div>
+</div>
+
+<div id="dashboard" class="hidden">
+
+  <div class="box">
+    <h2>Welcome Admin</h2>
+    <button class="logout" id="logoutBtn">LOGOUT</button>
+    <div id="message"></div>
+  </div>
+
+  <div class="box">
+    <h2>Join Requests</h2>
+    <div id="requestsList">Loading requests...</div>
+  </div>
+
+  <div class="box">
+    <h2>Approved / Removed Members</h2>
+    <div id="membersList">Loading members...</div>
+  </div>
+
+</div>
+</div>
+
+<script type="module">
+
+import { auth, db } from "./firebase-config.js";
+
+import {
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+import {
+  ref,
+  onValue,
+  get,
+  update
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+const message = document.getElementById("message");
+const requestsList = document.getElementById("requestsList");
+const membersList = document.getElementById("membersList");
+
+let stopRequests = null;
+let stopMembers = null;
+let busy = false;
+
+function showMessage(text, color = "#facc15") {
+  message.textContent = text;
+  message.style.color = color;
+}
+
+function showLoginMessage(text, color = "#f87171") {
+  loginMessage.textContent = text;
+  loginMessage.style.color = color;
+}
+
+
+// ADMIN LOGIN
+document.getElementById("loginBtn").addEventListener("click", async () => {
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showLoginMessage("Email aur password enter karo.");
+    return;
+  }
+
+  try {
+    showLoginMessage("Logging in...", "#38bdf8");
+
+    const result = await signInWithEmailAndPassword(
+      auth, email, password
+    );
+
+    if (result.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      showLoginMessage("You are not authorized as Admin.");
+      return;
+    }
+
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    showMessage("Admin login successful.", "#4ade80");
+
+    startRequestsListener();
+    startMembersListener();
+
+  } catch (error) {
+    showLoginMessage(
+      "LOGIN ERROR: " + error.code + " - " + error.message
+    );
+  }
+});
+
+
+// JOIN REQUESTS
+function startRequestsListener() {
+
+  stopRequests = onValue(
+    ref(db, "joinRequests"),
+
+    snapshot => {
+
+      requestsList.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        requestsList.textContent = "No join requests found.";
+        return;
+      }
+
+      snapshot.forEach(child => {
+
+        const requestId = child.key;
+        const data = child.val();
+
+        const card = document.createElement("div");
+        card.className = "request";
+
+        const name = document.createElement("h3");
+        name.textContent = data.fullName || "Unknown Member";
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + (data.status || "Unknown");
+
+        card.append(name, status);
+
+        if (data.status === "pending") {
+
+          const approveButton = document.createElement("button");
+          approveButton.className = "approve";
+          approveButton.textContent = "APPROVE";
+
+          approveButton.addEventListener("click", () => {
+            approveRequest(requestId, data);
+          });
+
+          const rejectButton = document.createElement("button");
+          rejectButton.className = "reject";
+          rejectButton.textContent = "REJECT";
+
+          rejectButton.addEventListener("click", () => {
+            rejectRequest(requestId);
+          });
+
+          card.append(approveButton, rejectButton);
+        }
+
+        requestsList.appendChild(card);
+      });
+    },
+
+    error => {
+      requestsList.textContent = "REQUEST ERROR: " + error.message;
+    }
+  );
+}
+
+
+// APPROVE REQUEST
+async function approveRequest(requestId, requestData) {
+
+  if (busy) return;
+
+  if (!confirm("Approve " + requestData.fullName + "?")) return;
+
+  busy = true;
+  showMessage("Approving member...", "#38bdf8");
+
+  try {
+
+    if (auth.currentUser?.uid !== ADMIN_UID) {
+      throw new Error("Admin authentication required.");
+    }
+
+    const snapshot = await get(ref(db, "members"));
+    const members = snapshot.exists() ? snapshot.val() : {};
+
+    const nextNumber = Object.keys(members).length + 1;
+    const memberID = "RTU" + String(nextNumber).padStart(4, "0");
+
+    const changes = {};
+
+    changes["members/" + requestId] = {
+      ...requestData,
+      memberID,
+      status: "approved",
+      approvedAt: Date.now()
+    };
+
+    changes["joinRequests/" + requestId + "/status"] = "approved";
+
+    await update(ref(db), changes);
+
+    showMessage(
+      "Member approved! Member ID: " + memberID,
+      "#4ade80"
+    );
+
+  } catch (error) {
+    showMessage("APPROVAL ERROR: " + error.message, "#f87171");
+  } finally {
+    busy = false;
+  }
+}
+
+
+// REJECT REQUEST
+async function rejectRequest(requestId) {
+
+  if (busy) return;
+
+  if (!confirm("Reject this request?")) return;
+
+  busy = true;
+
+  try {
+
+    if (auth.currentUser?.uid !== ADMIN_UID) {
+      throw new Error("Admin authentication required.");
+    }
+
+    await update(ref(db, "joinRequests/" + requestId), {
+      status: "rejected"
+    });
+
+    showMessage("Request rejected successfully.", "#4ade80");
+
+  } catch (error) {
+    showMessage("REJECT ERROR: " + error.message, "#f87171");
+  } finally {
+    busy = false;
+  }
+}
+
+
+// MEMBERS LIST
+function startMembersListener() {
+
+  stopMembers = onValue(
+    ref(db, "members"),
+
+    snapshot => {
+
+      membersList.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        membersList.textContent = "No members found.";
+        return;
+      }
+
+      snapshot.forEach(child => {
+
+        const uid = child.key;
+        const data = child.val();
+
+        const card = document.createElement("div");
+        card.className = "memberCard";
+
+        const name = document.createElement("h3");
+        name.textContent = data.fullName || "Unknown Member";
+
+        const id = document.createElement("p");
+        id.textContent = "Member ID: " + (data.memberID || "Not assigned");
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + (data.status || "Unknown");
+        status.className = data.status === "approved"
+          ? "statusApproved"
+          : "statusRemoved";
+
+        card.append(name, id, status);
+
+        if (data.status === "approved") {
+
+          const removeButton = document.createElement("button");
+          removeButton.className = "remove";
+          removeButton.textContent = "REMOVE MEMBER";
+
+          removeButton.addEventListener("click", () => {
+            removeMember(uid, data);
+          });
+
+          card.appendChild(removeButton);
+        }
+
+        membersList.appendChild(card);
+      });
+    },
+
+    error => {
+      membersList.textContent = "MEMBER LIST ERROR: " + error.message;
+    }
+  );
+}
+
+
+// REMOVE MEMBER
+async function removeMember(uid, data) {
+
+  if (busy) return;
+
+  if (uid === ADMIN_UID) {
+    showMessage("Admin cannot remove himself.", "#f87171");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Remove " + (data.fullName || "this member") +
+    " from RTU Discussion Room?"
+  );
+
+  if (!confirmed) return;
+
+  busy = true;
+  showMessage("Removing member...", "#38bdf8");
+
+  try {
+
+    if (auth.currentUser?.uid !== ADMIN_UID) {
+      throw new Error("Admin authentication required.");
+    }
+
+    await update(ref(db, "members/" + uid), {
+      status: "removed",
+      removedAt: Date.now(),
+      removedBy: ADMIN_UID
+    });
+
+    showMessage(
+      (data.fullName || "Member") + " has been removed.",
+      "#4ade80"
+    );
+
+  } catch (error) {
+
+    showMessage(
+      "REMOVE ERROR: " + error.message,
+      "#f87171"
+    );
+
+  } finally {
+    busy = false;
+  }
+}
+
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+  try {
+
+    if (stopRequests) {
+      stopRequests();
+      stopRequests = null;
+    }
+
+    if (stopMembers) {
+      stopMembers();
+      stopMembers = null;
+    }
+
+    await signOut(auth);
+
+    dashboard.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+
+    showLoginMessage("Logged out successfully.", "#4ade80");
+
+  } catch (error) {
+    showLoginMessage("Logout error: " + error.message);
+  }
+});
+
+</script>
+</body>
+</html>

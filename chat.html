@@ -1,0 +1,952 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTU Discussion Room</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b141a;
+  color: white;
+}
+
+.header {
+  min-height: 75px;
+  background: #202c33;
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.logo {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #075e54;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.header h3 {
+  margin: 0 0 5px;
+  font-size: 20px;
+}
+
+.header small { color: #aebac1; }
+
+#onlineCount {
+  display: block;
+  margin-top: 5px;
+  color: #00d9a0;
+  font-size: 12px;
+}
+
+#onlineList {
+  margin-top: 7px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #aebac1;
+}
+
+.presenceItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.dot.online { background: #00d9a0; }
+.dot.offline { background: #89949b; }
+
+#status {
+  padding: 12px;
+  text-align: center;
+  color: #aebac1;
+  overflow-wrap: anywhere;
+}
+
+#typingStatus {
+  min-height: 22px;
+  padding: 0 15px 5px;
+  color: #00d9a0;
+  font-size: 12px;
+  font-style: italic;
+}
+
+#messages {
+  height: calc(100dvh - 315px);
+  min-height: 180px;
+  overflow-y: auto;
+  padding: 15px 12px;
+  background-color: #0b141a;
+  background-image: radial-gradient(#25343c 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
+}
+
+/* WHATSAPP MESSAGE BUBBLES */
+.message {
+  background: #202c33;
+  padding: 7px 9px;
+  border-radius: 10px 10px 10px 3px;
+  max-width: 85%;
+  width: fit-content;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 15px;
+}
+
+.message.mine {
+  background: #005c4b;
+  margin-left: auto;
+  border-radius: 10px 10px 3px 10px;
+}
+
+.message.highlight {
+  outline: 2px solid #00d9a0;
+}
+
+.sender {
+  color: #53bdeb;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.message.mine .sender {
+  color: #a8e6d5;
+}
+
+.body {
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.time {
+  color: #b6c4ca;
+  font-size: 10px;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* WHATSAPP REPLY QUOTE */
+.replyQuote {
+  width: 100%;
+  max-width: 100%;
+  background: rgba(0,0,0,0.20);
+  border-left: 3px solid #53bdeb;
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.message.mine .replyQuote {
+  border-left-color: #00d9a0;
+}
+
+.replyQuote strong {
+  display: block;
+  color: #53bdeb;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.message.mine .replyQuote strong {
+  color: #00e6aa;
+}
+
+.replyQuote span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #d0dadd;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* SMALL REPLY ACTION */
+.replyBtn {
+  background: transparent;
+  color: #b6c4ca;
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 4px;
+  font-size: 10px;
+  margin-top: 3px;
+  cursor: pointer;
+}
+
+.replyBtn:active {
+  color: #00d9a0;
+}
+
+.deleteBtn {
+  background: #dc2626;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 10px;
+  font-weight: bold;
+  margin-top: 6px;
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+/* REPLY COMPOSER PREVIEW */
+.replyPreview {
+  display: none;
+  position: fixed;
+  bottom: 70px;
+  left: 0;
+  width: 100%;
+  min-height: 55px;
+  background: #202c33;
+  padding: 7px 12px;
+  border-left: 3px solid #00a884;
+  z-index: 3;
+}
+
+.replyPreview strong {
+  color: #00d9a0;
+  font-size: 11px;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.replyPreview span {
+  display: block;
+  color: #c5d0d5;
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-right: 30px;
+}
+
+#cancelReply {
+  position: absolute;
+  right: 12px;
+  top: 7px;
+  background: transparent;
+  color: #aebac1;
+  border: 0;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.footer {
+  height: 70px;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #202c33;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  gap: 8px;
+}
+
+#messageInput {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: #2a3942;
+  color: white;
+  padding: 14px;
+  border-radius: 25px;
+  font-size: 15px;
+}
+
+#sendBtn {
+  background: #00a884;
+  color: white;
+  border: 0;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+#sendBtn:disabled { opacity: 0.5; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="logo">RTU</div>
+  <div>
+    <h3>RTU DISCUSSION ROOM</h3>
+    <small id="memberName">Connecting...</small>
+    <small id="onlineCount">Online members: --</small>
+    <div id="onlineList">Loading members...</div>
+  </div>
+</div>
+
+<div id="status">Connecting to Firebase...</div>
+<div id="typingStatus"></div>
+<div id="messages"></div>
+
+<div class="replyPreview" id="replyPreview">
+  <strong id="replyPreviewName">Replying to</strong>
+  <span id="replyPreviewText"></span>
+  <button id="cancelReply" type="button">×</button>
+</div>
+
+<div class="footer">
+  <input
+    id="messageInput"
+    placeholder="Type a message..."
+    maxlength="1000"
+    autocomplete="off"
+    disabled
+  >
+  <button id="sendBtn" disabled>➤</button>
+</div>
+
+<script type="module">
+
+import {
+  auth,
+  db,
+  signInAnonymously
+} from "./firebase-config.js";
+
+import {
+  setPersistence,
+  browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+import {
+  ref,
+  get,
+  push,
+  set,
+  remove,
+  onValue,
+  query,
+  limitToLast,
+  onDisconnect,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
+
+const messagesBox = document.getElementById("messages");
+const statusBox = document.getElementById("status");
+const input = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const memberName = document.getElementById("memberName");
+const onlineCount = document.getElementById("onlineCount");
+const onlineList = document.getElementById("onlineList");
+const typingStatus = document.getElementById("typingStatus");
+const replyPreview = document.getElementById("replyPreview");
+const replyPreviewName = document.getElementById("replyPreviewName");
+const replyPreviewText = document.getElementById("replyPreviewText");
+const cancelReply = document.getElementById("cancelReply");
+
+let currentUser = null;
+let username = "";
+let sending = false;
+let typingTimer = null;
+let selectedReply = null;
+
+// REPLY SYSTEM
+
+function startReply(messageId, messageUsername, messageText) {
+
+  selectedReply = {
+    id: messageId,
+    username: messageUsername,
+    text: messageText
+  };
+
+  replyPreviewName.textContent =
+    "Replying to " + messageUsername;
+
+  replyPreviewText.textContent = messageText;
+  replyPreview.style.display = "block";
+  input.focus();
+}
+
+function cancelReplySelection() {
+  selectedReply = null;
+  replyPreview.style.display = "none";
+}
+
+cancelReply.addEventListener("click", cancelReplySelection);
+
+function scrollToMessage(messageId) {
+
+  const target = document.getElementById(
+    "message-" + messageId
+  );
+
+  if (!target) {
+    statusBox.textContent =
+      "Original message is not loaded in recent messages.";
+    return;
+  }
+
+  target.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  target.classList.add("highlight");
+
+  setTimeout(() => {
+    target.classList.remove("highlight");
+  }, 1800);
+}
+
+// ONLINE / OFFLINE SYSTEM
+
+async function setupPresence() {
+
+  const myPresenceRef = ref(
+    db,
+    "presence/" + currentUser.uid
+  );
+
+  const myTypingRef = ref(
+    db,
+    "presence/" + currentUser.uid + "/typing"
+  );
+
+  try {
+
+    await onDisconnect(myPresenceRef).set({
+      username: username,
+      online: false,
+      typing: false,
+      lastChanged: serverTimestamp()
+    });
+
+    await onDisconnect(myTypingRef).set(false);
+
+    await set(myPresenceRef, {
+      username: username,
+      online: true,
+      typing: false,
+      lastChanged: serverTimestamp()
+    });
+
+    const allPresenceRef = ref(db, "presence");
+
+    onValue(
+      allPresenceRef,
+
+      snapshot => {
+
+        let count = 0;
+        onlineList.innerHTML = "";
+
+        if (!snapshot.exists()) {
+          onlineList.textContent = "No members found";
+          onlineCount.textContent = "Online members: 0";
+          typingStatus.textContent = "";
+          return;
+        }
+
+        const members = [];
+        const typingMembers = [];
+
+        snapshot.forEach(child => {
+
+          const data = child.val();
+
+          if (!data || !data.username) return;
+
+          members.push({
+            uid: child.key,
+            username: data.username,
+            online: data.online === true
+          });
+
+          if (data.online === true) count++;
+
+          if (
+            data.online === true &&
+            data.typing === true &&
+            child.key !== currentUser.uid
+          ) {
+            typingMembers.push(data.username);
+          }
+
+        });
+
+        members.sort((a, b) =>
+          Number(b.online) - Number(a.online)
+        );
+
+        onlineCount.textContent =
+          "🟢 Online members: " + count;
+
+        members.forEach(member => {
+
+          const item = document.createElement("div");
+          item.className = "presenceItem";
+
+          const dot = document.createElement("span");
+          dot.className = member.online
+            ? "dot online"
+            : "dot offline";
+
+          const name = document.createElement("span");
+
+          name.textContent =
+            member.username +
+            (member.uid === ADMIN_UID ? " (Admin)" : "") +
+            (member.uid === currentUser.uid ? " (You)" : "") +
+            (member.online ? " • Online" : " • Offline");
+
+          item.append(dot, name);
+          onlineList.appendChild(item);
+
+        });
+
+        if (typingMembers.length === 1) {
+          typingStatus.textContent =
+            typingMembers[0] + " is typing...";
+        } else if (typingMembers.length > 1) {
+          typingStatus.textContent =
+            typingMembers.join(", ") + " are typing...";
+        } else {
+          typingStatus.textContent = "";
+        }
+
+      },
+
+      error => {
+        onlineCount.textContent = "Online status unavailable";
+        onlineList.textContent = "Could not load member list";
+        console.error("PRESENCE LIST ERROR:", error);
+      }
+    );
+
+  } catch (error) {
+
+    console.error("PRESENCE ERROR:", error);
+    onlineCount.textContent = "Online status unavailable";
+    onlineList.textContent = "Presence setup failed";
+
+  }
+}
+
+// TYPING STATUS SYSTEM
+
+async function updateTypingStatus(isTyping) {
+
+  if (!currentUser) return;
+
+  try {
+    await set(
+      ref(db, "presence/" + currentUser.uid + "/typing"),
+      isTyping
+    );
+  } catch (error) {
+    console.error("TYPING STATUS ERROR:", error);
+  }
+
+}
+
+input.addEventListener("input", () => {
+
+  if (typingTimer) clearTimeout(typingTimer);
+
+  if (input.value.trim().length > 0) {
+
+    updateTypingStatus(true);
+
+    typingTimer = setTimeout(() => {
+      updateTypingStatus(false);
+    }, 2000);
+
+  } else {
+    updateTypingStatus(false);
+  }
+
+});
+
+input.addEventListener("blur", () => {
+
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+  }
+
+  updateTypingStatus(false);
+
+});
+
+// START CHAT
+
+async function startChat() {
+
+  try {
+
+    statusBox.textContent = "Connecting to Firebase...";
+
+    await setPersistence(
+      auth,
+      browserLocalPersistence
+    );
+
+    if (auth.currentUser) {
+      currentUser = auth.currentUser;
+    } else {
+      const result = await signInAnonymously(auth);
+      currentUser = result.user;
+    }
+
+    console.log("Current UID:", currentUser.uid);
+
+    if (currentUser.uid === ADMIN_UID) {
+
+      username = "RTU ADMIN";
+      memberName.textContent = "RTU ADMIN • Online";
+      statusBox.textContent = "Welcome Admin! You can now chat.";
+
+      input.disabled = false;
+      sendBtn.disabled = false;
+
+      setupPresence();
+      listenMessages();
+      return;
+    }
+
+    statusBox.textContent = "Checking member approval...";
+
+    const memberRef = ref(
+      db,
+      "members/" + currentUser.uid
+    );
+
+    const snapshot = await get(memberRef);
+
+    if (!snapshot.exists()) {
+
+      memberName.textContent = "Not registered";
+      statusBox.textContent =
+        "MEMBER NOT FOUND. Current UID: " + currentUser.uid;
+
+      return;
+    }
+
+    const member = snapshot.val();
+
+    if (member.status !== "approved") {
+      throw new Error("Your membership is not approved.");
+    }
+
+    username = member.fullName || "";
+
+    if (!username) {
+      throw new Error("Username not found in member profile.");
+    }
+
+    memberName.textContent = username + " • Online";
+    statusBox.textContent = "Welcome to RTU Discussion Room!";
+
+    input.disabled = false;
+    sendBtn.disabled = false;
+
+    setupPresence();
+    listenMessages();
+
+  } catch (error) {
+
+    console.error("CHAT ERROR:", error);
+
+    statusBox.textContent =
+      "CHAT ERROR: " +
+      (error.code || "") +
+      " " +
+      error.message;
+
+    memberName.textContent = "Connection Error";
+    input.disabled = true;
+    sendBtn.disabled = true;
+
+  }
+
+}
+
+// LISTEN TO MESSAGES
+
+function listenMessages() {
+
+  const messagesQuery = query(
+    ref(db, "messages"),
+    limitToLast(100)
+  );
+
+  onValue(
+    messagesQuery,
+
+    snapshot => {
+
+      messagesBox.innerHTML = "";
+
+      if (!snapshot.exists()) {
+        statusBox.textContent = "No messages yet. Say Hello!";
+        return;
+      }
+
+      snapshot.forEach(child => {
+
+        const messageId = child.key;
+        const data = child.val();
+
+        const card = document.createElement("div");
+
+        card.id = "message-" + messageId;
+
+        card.className =
+          "message" +
+          (data.senderUid === currentUser.uid ? " mine" : "");
+
+        const sender = document.createElement("div");
+        sender.className = "sender";
+        sender.textContent = data.username || "Member";
+
+        // REPLY QUOTE
+        if (data.replyToId) {
+
+          const quote = document.createElement("div");
+          quote.className = "replyQuote";
+
+          const quoteName = document.createElement("strong");
+          quoteName.textContent =
+            "↩ " + (data.replyToUsername || "Member");
+
+          const quoteText = document.createElement("span");
+          quoteText.textContent = data.replyToText || "";
+
+          quote.append(quoteName, quoteText);
+
+          quote.addEventListener("click", () => {
+            scrollToMessage(data.replyToId);
+          });
+
+          card.appendChild(quote);
+        }
+
+        const body = document.createElement("div");
+        body.className = "body";
+        body.textContent = data.text || "";
+
+        const time = document.createElement("div");
+        time.className = "time";
+
+        time.textContent = data.createdAt
+          ? new Date(data.createdAt).toLocaleTimeString(
+              [],
+              { hour: "2-digit", minute: "2-digit" }
+            )
+          : "";
+
+        card.append(sender, body, time);
+
+        // REPLY BUTTON FOR EVERYONE
+        const replyButton = document.createElement("button");
+        replyButton.className = "replyBtn";
+        replyButton.textContent = "↩ Reply";
+
+        replyButton.addEventListener("click", () => {
+
+          startReply(
+            messageId,
+            data.username || "Member",
+            data.text || ""
+          );
+
+        });
+
+        card.appendChild(replyButton);
+
+        // ADMIN DELETE BUTTON
+        if (currentUser.uid === ADMIN_UID) {
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "deleteBtn";
+          deleteButton.textContent = "🗑️ DELETE";
+
+          deleteButton.addEventListener("click", () => {
+            deleteMessage(messageId, data.text || "");
+          });
+
+          card.appendChild(deleteButton);
+
+        }
+
+        messagesBox.appendChild(card);
+
+      });
+
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+
+    },
+
+    error => {
+      statusBox.textContent =
+        "MESSAGE LIST ERROR: " + error.message;
+    }
+
+  );
+
+}
+
+// ADMIN DELETE MESSAGE
+
+async function deleteMessage(messageId, messageText) {
+
+  if (!currentUser || currentUser.uid !== ADMIN_UID) {
+    statusBox.textContent = "Only Admin can delete messages.";
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to delete this message?\n\n" +
+    messageText
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    statusBox.textContent = "Deleting message...";
+
+    await remove(
+      ref(db, "messages/" + messageId)
+    );
+
+    statusBox.textContent = "Message deleted successfully.";
+
+  } catch (error) {
+
+    console.error("DELETE MESSAGE ERROR:", error);
+
+    statusBox.textContent =
+      "DELETE ERROR: " +
+      (error.code || "") +
+      " " +
+      error.message;
+
+  }
+
+}
+
+// SEND MESSAGE WITH REPLY
+
+async function sendMessage() {
+
+  if (sending || !currentUser) return;
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  sending = true;
+  sendBtn.disabled = true;
+
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+  }
+
+  await updateTypingStatus(false);
+
+  try {
+
+    const messageRef = push(ref(db, "messages"));
+
+    const newMessage = {
+      senderUid: currentUser.uid,
+      username: username,
+      text: text,
+      createdAt: Date.now()
+    };
+
+    if (selectedReply) {
+
+      newMessage.replyToId = selectedReply.id;
+      newMessage.replyToUsername = selectedReply.username;
+      newMessage.replyToText = selectedReply.text;
+
+    }
+
+    await set(messageRef, newMessage);
+
+    input.value = "";
+    cancelReplySelection();
+
+  } catch (error) {
+
+    console.error("SEND MESSAGE ERROR:", error);
+
+    statusBox.textContent =
+      "SEND ERROR: " +
+      (error.code || "") +
+      " " +
+      error.message;
+
+  } finally {
+
+    sending = false;
+    sendBtn.disabled = false;
+
+  }
+
+}
+
+// BUTTON EVENTS
+
+sendBtn.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", event => {
+
+  if (event.key === "Enter") {
+    event.preventDefault();
+    sendMessage();
+  }
+
+});
+
+// START APPLICATION
+
+startChat();
+
+</script>
+
+</body>
+</html>
