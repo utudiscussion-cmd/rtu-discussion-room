@@ -1,69 +1,129 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RTU Member Entry</title>
+<title>RTU DISCUSSION ROOM</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   padding: 20px;
-  background: #101827;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b141a;
   color: white;
   font-family: Arial, sans-serif;
 }
+
 .container {
-  max-width: 450px;
-  margin: 50px auto;
-  background: #1e293b;
-  padding: 22px;
-  border-radius: 15px;
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 22px;
+  background: #202c33;
+  border-radius: 18px;
   text-align: center;
+  box-shadow: 0 8px 30px #0005;
 }
-h1 { color: #38bdf8; }
+
+.logo {
+  width: 65px;
+  height: 65px;
+  margin: auto;
+  border-radius: 50%;
+  background: #075e54;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+h1 {
+  font-size: 22px;
+  color: #25d366;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #b7c4ca;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
 input {
   width: 100%;
-  padding: 14px;
-  box-sizing: border-box;
-  margin: 15px 0;
-  border: none;
-  border-radius: 8px;
+  padding: 15px;
+  margin: 12px 0;
+  border: 1px solid #52616b;
+  border-radius: 9px;
+  background: #111b21;
+  color: white;
   font-size: 16px;
+  outline: none;
 }
+
 button {
   width: 100%;
-  padding: 14px;
-  background: #16a34a;
-  color: white;
+  padding: 15px;
+  margin-top: 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
+  background: #00a884;
+  color: white;
+  font-size: 15px;
   font-weight: bold;
-  font-size: 16px;
 }
+
+button:disabled {
+  opacity: .5;
+}
+
 #result {
-  margin-top: 18px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+  color: #d5e2e8;
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
-  <h1>RTU DISCUSSION ROOM</h1>
-  <h3>Member Join Request</h3>
 
-  <input id="username"
+  <div class="logo">💬</div>
+
+  <h1>RTU DISCUSSION ROOM</h1>
+
+  <div class="subtitle">
+    Welcome to our Community
+  </div>
+
+  <h3>Member Registration</h3>
+
+  <input
+    id="username"
     type="text"
     maxlength="20"
-    placeholder="Create Your Username">
+    placeholder="Create Your Username"
+    autocomplete="username"
+  >
 
-  <button id="sendBtn">SEND JOIN REQUEST</button>
+  <button id="sendBtn">
+    REGISTER NOW
+  </button>
 
-  <div id="result">Connecting...</div>
+  <div id="result">Connecting to Firebase...</div>
+
 </div>
 
 <script type="module">
+
 import {
   auth,
   db,
@@ -82,54 +142,144 @@ const result = document.getElementById("result");
 const sendBtn = document.getElementById("sendBtn");
 
 let currentUID = null;
+let openingChat = false;
+
+function openChat() {
+  if (openingChat) return;
+
+  openingChat = true;
+  result.textContent = "Approved! Opening your chat...";
+
+  window.location.replace("./chat.html");
+}
+
+async function checkMember(memberRef) {
+  try {
+    const snapshot = await get(memberRef);
+
+    if (snapshot.exists()) {
+      const member = snapshot.val();
+
+      if (member.status === "approved") {
+        openChat();
+        return true;
+      }
+
+      if (member.status === "removed") {
+        result.textContent =
+          "Your membership has been removed. Contact Admin.";
+        return true;
+      }
+    }
+
+    return false;
+
+  } catch (error) {
+    result.textContent = "Connection Error: " + error.message;
+    return false;
+  }
+}
 
 async function start() {
   try {
-    const user = auth.currentUser || (await signInAnonymously(auth)).user;
+
+    const user = auth.currentUser ||
+      (await signInAnonymously(auth)).user;
+
     currentUID = user.uid;
 
+    const memberRef = ref(db, "members/" + currentUID);
     const requestRef = ref(db, "joinRequests/" + currentUID);
-    const snapshot = await get(requestRef);
 
-    if (snapshot.exists()) {
-      usernameInput.value = snapshot.val().fullName || "";
+    // Already approved member: open chat directly
+    const alreadyApproved = await checkMember(memberRef);
+
+    if (alreadyApproved) return;
+
+    const requestSnapshot = await get(requestRef);
+
+    if (requestSnapshot.exists()) {
+
+      const request = requestSnapshot.val();
+
+      usernameInput.value = request.fullName || "";
       usernameInput.disabled = true;
       sendBtn.disabled = true;
-      showStatus(snapshot.val().status);
-      watchStatus(requestRef);
+
+      if (request.status === "pending") {
+        result.textContent =
+          "Your request is waiting for Admin Approval.";
+      } else if (request.status === "approved") {
+        result.textContent =
+          "Approved! Preparing your chat...";
+      } else if (request.status === "rejected") {
+        result.textContent =
+          "Your request was rejected. Contact Admin.";
+      }
+
+      // Listen for approval and member creation
+      onValue(requestRef, async snapshot => {
+
+        if (!snapshot.exists()) return;
+
+        const data = snapshot.val();
+
+        if (data.status === "approved") {
+          result.textContent = "Approved! Opening your chat...";
+
+          await checkMember(memberRef);
+
+        } else if (data.status === "pending") {
+          result.textContent =
+            "Your request is waiting for Admin Approval.";
+
+        } else if (data.status === "rejected") {
+          result.textContent =
+            "Your request was rejected. Contact Admin.";
+        }
+
+      });
+
+      // Also listen for the approved member record
+      onValue(memberRef, snapshot => {
+
+        if (!snapshot.exists()) return;
+
+        const member = snapshot.val();
+
+        if (member.status === "approved") {
+          openChat();
+        }
+
+        if (member.status === "removed") {
+          result.textContent =
+            "Your membership has been removed. Contact Admin.";
+        }
+
+      });
+
     } else {
-      result.textContent = "Create your username and send request.";
+      result.textContent =
+        "Create your username and register.";
     }
+
   } catch (error) {
-    result.textContent = "Connection Error: " + error.message;
-  }
-}
 
-function showStatus(status) {
-  if (status === "pending") {
-    result.textContent = "Your request is waiting for Admin Approval.";
-  } else if (status === "approved") {
-    result.textContent = "Approved! You are now an RTU Member.";
-  } else if (status === "rejected") {
-    result.textContent = "Your request was rejected. Contact Admin.";
-  } else {
-    result.textContent = "Request status: " + status;
-  }
-}
+    result.textContent =
+      "Connection Error: " + error.message;
 
-function watchStatus(requestRef) {
-  onValue(requestRef, snapshot => {
-    if (snapshot.exists()) {
-      showStatus(snapshot.val().status);
-    }
-  });
+  }
 }
 
 sendBtn.addEventListener("click", async () => {
+
   const username = usernameInput.value.trim();
 
   if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-    result.textContent = "Use 3-20 letters, numbers or underscore.";
+
+    result.textContent =
+      "Use 3-20 letters, numbers or underscore.";
+
     return;
   }
 
@@ -139,10 +289,12 @@ sendBtn.addEventListener("click", async () => {
   }
 
   try {
-    sendBtn.disabled = true;
-    result.textContent = "Sending request...";
 
-    const requestRef = ref(db, "joinRequests/" + currentUID);
+    sendBtn.disabled = true;
+    result.textContent = "Sending registration request...";
+
+    const requestRef =
+      ref(db, "joinRequests/" + currentUID);
 
     await set(requestRef, {
       fullName: username,
@@ -151,17 +303,62 @@ sendBtn.addEventListener("click", async () => {
     });
 
     usernameInput.disabled = true;
-    result.textContent = "Request sent! Waiting for Admin Approval.";
 
-    watchStatus(requestRef);
+    result.textContent =
+      "Registration successful! Waiting for Admin Approval.";
+
+    // Listen for approval
+    onValue(requestRef, async snapshot => {
+
+      if (!snapshot.exists()) return;
+
+      const data = snapshot.val();
+
+      if (data.status === "approved") {
+
+        result.textContent =
+          "Approved! Opening your chat...";
+
+        await checkMember(
+          ref(db, "members/" + currentUID)
+        );
+
+      } else if (data.status === "rejected") {
+
+        result.textContent =
+          "Your request was rejected. Contact Admin.";
+
+      }
+
+    });
+
+    // Listen for member creation
+    onValue(
+      ref(db, "members/" + currentUID),
+      snapshot => {
+
+        if (snapshot.exists() &&
+            snapshot.val().status === "approved") {
+          openChat();
+        }
+
+      }
+    );
 
   } catch (error) {
+
     sendBtn.disabled = false;
-    result.textContent = "ERROR: " + error.message;
+
+    result.textContent =
+      "ERROR: " + error.message;
+
   }
+
 });
 
 start();
+
 </script>
+
 </body>
 </html>
