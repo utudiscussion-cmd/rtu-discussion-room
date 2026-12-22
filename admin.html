@@ -4,478 +4,465 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RTU Admin Dashboard</title>
-
+<title>RTU Discussion Room | Admin</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b141a;color:#e9edef}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071b24,#102d38)}
+.loginBox{width:100%;max-width:390px;background:#17252d;padding:30px;border-radius:18px;box-shadow:0 15px 45px #0008}
+.logo{width:65px;height:65px;border-radius:50%;background:#00a884;display:grid;place-items:center;font-size:27px;margin:0 auto 15px}
+.loginBox h2{text-align:center;margin:8px 0}
+.sub{text-align:center;color:#9eacb4;font-size:13px}
+.loginBox input{width:100%;padding:14px;margin-top:14px;border:1px solid #34434c;border-radius:9px;background:#0b141a;color:white;outline:none}
+.primary{background:#00a884;color:#fff;padding:13px;border-radius:9px;font-weight:bold;width:100%;margin-top:18px}
+.notice{font-size:12px;color:#ff8585;margin-top:12px;word-break:break-word;line-height:1.6;white-space:pre-line}
+#dashboard{height:100vh;display:flex;flex-direction:column}
+.topbar{height:65px;background:#17252d;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #293941}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold}
+.brandIcon{width:39px;height:39px;border-radius:50%;background:#00a884;display:grid;place-items:center}
+.topRight{display:flex;align-items:center;gap:12px}
+.logout{background:#293941;color:white;padding:9px 13px;border-radius:7px}
+.main{display:flex;flex:1;min-height:0}
+.sidebar{width:310px;min-width:270px;background:#111d24;border-right:1px solid #293941;display:flex;flex-direction:column}
+.sideTitle{padding:17px;font-weight:bold;font-size:17px}
+.search{margin:0 12px 12px;padding:11px 13px;border:0;border-radius:8px;background:#202d35;color:white;outline:none}
+.memberList{overflow:auto;flex:1}
+.member{padding:12px 15px;border-bottom:1px solid #24333b;display:flex;align-items:center;gap:11px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#315b58;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.memberInfo{min-width:0;flex:1}
+.memberName{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.memberStatus{font-size:11px;color:#9eacb4;margin-top:5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.online{background:#00d084}
+.offline{background:#89949a}
+.stats{padding:12px 15px;border-top:1px solid #293941;font-size:12px;color:#aebac0;line-height:1.8}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{display:flex;gap:5px;padding:12px;background:#17252d;border-bottom:1px solid #293941;overflow-x:auto}
+.tab{white-space:nowrap;padding:10px 14px;border-radius:7px;background:transparent;color:#b7c3c9}
+.tab.active{background:#00a884;color:white}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.active{display:flex}
+.panelHead{padding:15px 18px;background:#17252d;border-bottom:1px solid #293941;font-weight:bold}
+.chatMessages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;align-self:flex-start;background:#202f38;padding:10px 12px;border-radius:10px;word-break:break-word;font-size:14px;line-height:1.5}
+.msg.mine{align-self:flex-end;background:#075e50}
+.msgTop{font-size:11px;color:#8fd9c7;margin-bottom:5px}
+.msgTime{font-size:10px;color:#aab8bd;text-align:right;margin-top:5px}
+.msgActions{display:flex;gap:12px;margin-top:7px;font-size:11px}
+.msgActions button{background:transparent;color:#9edfd0;padding:0}
+.replyQuote{border-left:3px solid #00a884;padding:6px 8px;background:#0002;margin-bottom:7px;font-size:12px;color:#c5d4d9}
+.composer{padding:12px;background:#17252d;display:flex;gap:9px;border-top:1px solid #293941}
+.composer input{flex:1;min-width:0;padding:13px;border:0;border-radius:25px;background:#263740;color:white;outline:none}
+.send{background:#00a884;color:white;border-radius:50%;width:45px;height:45px;font-size:18px}
+.listArea{overflow:auto;padding:12px}
+.request,.memberCard{background:#17252d;padding:14px;border-radius:10px;margin-bottom:10px;border:1px solid #293941}
+.cardName{font-weight:bold;margin-bottom:7px}
+.cardMeta{font-size:12px;color:#aebac0;margin-bottom:12px;word-break:break-word}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.smallBtn{padding:8px 12px;border-radius:7px;color:white;font-size:12px}
+.approve{background:#008f70}
+.reject,.remove{background:#b53d48}
+.empty{text-align:center;color:#84949c;padding:35px 10px}
+@media(max-width:650px){
+.topbar{height:58px;padding:0 10px}
+.brand{font-size:13px}
+.brandIcon{width:34px;height:34px}
+.sidebar{width:105px;min-width:105px}
+.sideTitle{font-size:12px;padding:12px 7px}
+.search{margin:0 5px 8px;padding:9px 6px;font-size:11px;width:calc(100% - 10px)}
+.member{padding:10px 5px;flex-direction:column;gap:5px;text-align:center}
+.avatar{width:34px;height:34px;font-size:12px}
+.memberName{font-size:11px;max-width:90px}
+.memberStatus{font-size:9px}
+.stats{font-size:10px;padding:8px 5px}
+.tabs{padding:8px 5px;gap:3px}
+.tab{font-size:11px;padding:9px 10px}
+.panelHead{padding:12px;font-size:13px}
+.chatMessages{padding:10px}
+.msg{max-width:94%;font-size:13px}
+.composer{padding:8px;gap:6px}
+.composer input{padding:11px;font-size:13px}
+.send{width:40px;height:40px}
 }
-
-.container { max-width: 600px; margin: auto; }
-
-h1 { text-align: center; color: #38bdf8; }
-
-.box {
-  background: #1e293b;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 20px;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  border: 0;
-  border-radius: 7px;
-}
-
-button {
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 7px;
-  cursor: pointer;
-  font-weight: bold;
-  margin: 5px 3px;
-}
-
-.login-btn, .approve {
-  background: #16a34a;
-  color: white;
-}
-
-.reject, .remove {
-  background: #dc2626;
-  color: white;
-}
-
-.logout { background: #475569; color: white; }
-
-.request, .memberCard {
-  background: #334155;
-  padding: 15px;
-  border-radius: 9px;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-}
-
-.memberCard p { margin: 7px 0; }
-
-#message {
-  padding: 10px;
-  margin-top: 10px;
-  border-radius: 7px;
-  overflow-wrap: anywhere;
-}
-
-.hidden { display: none; }
-
-.statusApproved { color: #4ade80; }
-.statusRemoved { color: #f87171; }
 </style>
 </head>
-
 <body>
 
-<div class="container">
-
-<h1>RTU ADMIN PANEL</h1>
-
-<div id="loginBox" class="box">
-  <h2>Admin Login</h2>
-
-  <input type="email" id="email" placeholder="Admin Email">
-  <input type="password" id="password" placeholder="Admin Password">
-
-  <button class="login-btn" id="loginBtn">LOGIN</button>
-  <div id="loginMessage"></div>
+<div id="loginPage">
+<div class="loginBox">
+<div class="logo">RTU</div>
+<h2>RTU DISCUSSION ROOM</h2>
+<p class="sub">Administrator Login</p>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Admin Password">
+<button class="primary" id="loginBtn" onclick="login()">LOGIN TO DASHBOARD</button>
+<div id="loginNotice" class="notice"></div>
+</div>
 </div>
 
 <div id="dashboard" class="hidden">
+<header class="topbar">
+<div class="brand"><div class="brandIcon">RTU</div><span>RTU DISCUSSION ROOM</span></div>
+<div class="topRight">
+<span style="font-size:12px;color:#00d49b">● ADMIN</span>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+</header>
 
-  <div class="box">
-    <h2>Welcome Admin</h2>
-    <button class="logout" id="logoutBtn">LOGOUT</button>
-    <div id="message"></div>
-  </div>
+<div class="main">
+<aside class="sidebar">
+<div class="sideTitle">ALL MEMBERS</div>
+<input class="search" id="memberSearch" placeholder="Search..." oninput="renderMembers()">
+<div class="memberList" id="memberList"></div>
+<div class="stats" id="stats">Loading members...</div>
+</aside>
 
-  <div class="box">
-    <h2>Join Requests</h2>
-    <div id="requestsList">Loading requests...</div>
-  </div>
+<main class="content">
+<nav class="tabs">
+<button class="tab active" onclick="showTab('chatPanel',this)">Group Chat</button>
+<button class="tab" onclick="showTab('requestsPanel',this)">Join Requests</button>
+<button class="tab" onclick="showTab('allPanel',this)">All Members</button>
+</nav>
 
-  <div class="box">
-    <h2>Approved / Removed Members</h2>
-    <div id="membersList">Loading members...</div>
-  </div>
+<section class="panel active" id="chatPanel">
+<div class="panelHead">Group Chat — Admin</div>
+<div class="chatMessages" id="messages"><div class="empty">Loading messages...</div></div>
+<div class="composer">
+<input id="messageInput" placeholder="Type a group message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="send" onclick="sendMessage()">➤</button>
+</div>
+</section>
 
+<section class="panel" id="requestsPanel">
+<div class="panelHead">Pending Join Requests</div>
+<div class="listArea" id="requestsList"><div class="empty">Loading requests...</div></div>
+</section>
+
+<section class="panel" id="allPanel">
+<div class="panelHead">All Approved Members</div>
+<div class="listArea" id="allMembersList"><div class="empty">Loading members...</div></div>
+</section>
+</main>
 </div>
 </div>
 
 <script type="module">
-
-import { auth, db } from "./firebase-config.js";
-
+import {auth,db} from "./firebase-config.js";
 import {
-  signInWithEmailAndPassword,
-  signOut
+signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
 import {
-  ref,
-  onValue,
-  get,
-  update
+ref,get,set,update,remove,push,onValue,query,limitToLast
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
 
-const loginBox = document.getElementById("loginBox");
-const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("loginMessage");
-const message = document.getElementById("message");
-const requestsList = document.getElementById("requestsList");
-const membersList = document.getElementById("membersList");
+let currentAdmin=null;
+let membersData={};
+let presenceData={};
+let requestsData={};
+let messagesData={};
+let replyData=null;
+let listenersStarted=false;
 
-let stopRequests = null;
-let stopMembers = null;
-let busy = false;
+const $=id=>document.getElementById(id);
 
-function showMessage(text, color = "#facc15") {
-  message.textContent = text;
-  message.style.color = color;
+function uidMatches(loginUID){
+return String(loginUID).trim() === ADMIN_UID;
 }
 
-function showLoginMessage(text, color = "#f87171") {
-  loginMessage.textContent = text;
-  loginMessage.style.color = color;
+window.login=async function(){
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email||!password){
+$("loginNotice").textContent="Email aur password dono bharein.";
+return;
 }
 
+$("loginBtn").disabled=true;
+$("loginBtn").textContent="PLEASE WAIT...";
+$("loginNotice").textContent="";
 
-// ADMIN LOGIN
-document.getElementById("loginBtn").addEventListener("click", async () => {
+try{
+const result=await signInWithEmailAndPassword(auth,email,password);
+const loginUID=String(result.user.uid);
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+if(!uidMatches(loginUID)){
+await signOut(auth);
+$("loginNotice").textContent=
+"UID MISMATCH\n"+
+"Login UID: ["+loginUID+"]\n"+
+"Admin UID: ["+ADMIN_UID+"]\n"+
+"Login Length: "+loginUID.length+
+" | Admin Length: "+ADMIN_UID.length;
+return;
+}
 
-  if (!email || !password) {
-    showLoginMessage("Email aur password enter karo.");
-    return;
-  }
+currentAdmin=result.user;
+openDashboard();
 
-  try {
-    showLoginMessage("Logging in...", "#38bdf8");
+}catch(error){
+$("loginNotice").textContent=error.code+": "+error.message;
+}finally{
+$("loginBtn").disabled=false;
+$("loginBtn").textContent="LOGIN TO DASHBOARD";
+}
+};
 
-    const result = await signInWithEmailAndPassword(
-      auth, email, password
-    );
+window.logout=async function(){
+await signOut(auth);
+currentAdmin=null;
+listenersStarted=false;
+$("dashboard").classList.add("hidden");
+$("loginPage").classList.remove("hidden");
+};
 
-    if (result.user.uid !== ADMIN_UID) {
-      await signOut(auth);
-      showLoginMessage("You are not authorized as Admin.");
-      return;
-    }
-
-    loginBox.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-
-    showMessage("Admin login successful.", "#4ade80");
-
-    startRequestsListener();
-    startMembersListener();
-
-  } catch (error) {
-    showLoginMessage(
-      "LOGIN ERROR: " + error.code + " - " + error.message
-    );
-  }
+onAuthStateChanged(auth,user=>{
+if(user && uidMatches(user.uid)){
+currentAdmin=user;
+openDashboard();
+}else{
+currentAdmin=null;
+$("dashboard").classList.add("hidden");
+$("loginPage").classList.remove("hidden");
+}
 });
 
-
-// JOIN REQUESTS
-function startRequestsListener() {
-
-  stopRequests = onValue(
-    ref(db, "joinRequests"),
-
-    snapshot => {
-
-      requestsList.innerHTML = "";
-
-      if (!snapshot.exists()) {
-        requestsList.textContent = "No join requests found.";
-        return;
-      }
-
-      snapshot.forEach(child => {
-
-        const requestId = child.key;
-        const data = child.val();
-
-        const card = document.createElement("div");
-        card.className = "request";
-
-        const name = document.createElement("h3");
-        name.textContent = data.fullName || "Unknown Member";
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + (data.status || "Unknown");
-
-        card.append(name, status);
-
-        if (data.status === "pending") {
-
-          const approveButton = document.createElement("button");
-          approveButton.className = "approve";
-          approveButton.textContent = "APPROVE";
-
-          approveButton.addEventListener("click", () => {
-            approveRequest(requestId, data);
-          });
-
-          const rejectButton = document.createElement("button");
-          rejectButton.className = "reject";
-          rejectButton.textContent = "REJECT";
-
-          rejectButton.addEventListener("click", () => {
-            rejectRequest(requestId);
-          });
-
-          card.append(approveButton, rejectButton);
-        }
-
-        requestsList.appendChild(card);
-      });
-    },
-
-    error => {
-      requestsList.textContent = "REQUEST ERROR: " + error.message;
-    }
-  );
+function openDashboard(){
+$("loginPage").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+startListeners();
 }
 
-
-// APPROVE REQUEST
-async function approveRequest(requestId, requestData) {
-
-  if (busy) return;
-
-  if (!confirm("Approve " + requestData.fullName + "?")) return;
-
-  busy = true;
-  showMessage("Approving member...", "#38bdf8");
-
-  try {
-
-    if (auth.currentUser?.uid !== ADMIN_UID) {
-      throw new Error("Admin authentication required.");
-    }
-
-    const snapshot = await get(ref(db, "members"));
-    const members = snapshot.exists() ? snapshot.val() : {};
-
-    const nextNumber = Object.keys(members).length + 1;
-    const memberID = "RTU" + String(nextNumber).padStart(4, "0");
-
-    const changes = {};
-
-    changes["members/" + requestId] = {
-      ...requestData,
-      memberID,
-      status: "approved",
-      approvedAt: Date.now()
-    };
-
-    changes["joinRequests/" + requestId + "/status"] = "approved";
-
-    await update(ref(db), changes);
-
-    showMessage(
-      "Member approved! Member ID: " + memberID,
-      "#4ade80"
-    );
-
-  } catch (error) {
-    showMessage("APPROVAL ERROR: " + error.message, "#f87171");
-  } finally {
-    busy = false;
-  }
-}
-
-
-// REJECT REQUEST
-async function rejectRequest(requestId) {
-
-  if (busy) return;
-
-  if (!confirm("Reject this request?")) return;
-
-  busy = true;
-
-  try {
-
-    if (auth.currentUser?.uid !== ADMIN_UID) {
-      throw new Error("Admin authentication required.");
-    }
-
-    await update(ref(db, "joinRequests/" + requestId), {
-      status: "rejected"
-    });
-
-    showMessage("Request rejected successfully.", "#4ade80");
-
-  } catch (error) {
-    showMessage("REJECT ERROR: " + error.message, "#f87171");
-  } finally {
-    busy = false;
-  }
-}
-
-
-// MEMBERS LIST
-function startMembersListener() {
-
-  stopMembers = onValue(
-    ref(db, "members"),
-
-    snapshot => {
-
-      membersList.innerHTML = "";
-
-      if (!snapshot.exists()) {
-        membersList.textContent = "No members found.";
-        return;
-      }
-
-      snapshot.forEach(child => {
-
-        const uid = child.key;
-        const data = child.val();
-
-        const card = document.createElement("div");
-        card.className = "memberCard";
-
-        const name = document.createElement("h3");
-        name.textContent = data.fullName || "Unknown Member";
-
-        const id = document.createElement("p");
-        id.textContent = "Member ID: " + (data.memberID || "Not assigned");
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + (data.status || "Unknown");
-        status.className = data.status === "approved"
-          ? "statusApproved"
-          : "statusRemoved";
-
-        card.append(name, id, status);
-
-        if (data.status === "approved") {
-
-          const removeButton = document.createElement("button");
-          removeButton.className = "remove";
-          removeButton.textContent = "REMOVE MEMBER";
-
-          removeButton.addEventListener("click", () => {
-            removeMember(uid, data);
-          });
-
-          card.appendChild(removeButton);
-        }
-
-        membersList.appendChild(card);
-      });
-    },
-
-    error => {
-      membersList.textContent = "MEMBER LIST ERROR: " + error.message;
-    }
-  );
-}
-
-
-// REMOVE MEMBER
-async function removeMember(uid, data) {
-
-  if (busy) return;
-
-  if (uid === ADMIN_UID) {
-    showMessage("Admin cannot remove himself.", "#f87171");
-    return;
-  }
-
-  const confirmed = confirm(
-    "Remove " + (data.fullName || "this member") +
-    " from RTU Discussion Room?"
-  );
-
-  if (!confirmed) return;
-
-  busy = true;
-  showMessage("Removing member...", "#38bdf8");
-
-  try {
-
-    if (auth.currentUser?.uid !== ADMIN_UID) {
-      throw new Error("Admin authentication required.");
-    }
-
-    await update(ref(db, "members/" + uid), {
-      status: "removed",
-      removedAt: Date.now(),
-      removedBy: ADMIN_UID
-    });
-
-    showMessage(
-      (data.fullName || "Member") + " has been removed.",
-      "#4ade80"
-    );
-
-  } catch (error) {
-
-    showMessage(
-      "REMOVE ERROR: " + error.message,
-      "#f87171"
-    );
-
-  } finally {
-    busy = false;
-  }
-}
-
-
-// LOGOUT
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-
-  try {
-
-    if (stopRequests) {
-      stopRequests();
-      stopRequests = null;
-    }
-
-    if (stopMembers) {
-      stopMembers();
-      stopMembers = null;
-    }
-
-    await signOut(auth);
-
-    dashboard.classList.add("hidden");
-    loginBox.classList.remove("hidden");
-
-    showLoginMessage("Logged out successfully.", "#4ade80");
-
-  } catch (error) {
-    showLoginMessage("Logout error: " + error.message);
-  }
+function startListeners(){
+if(listenersStarted)return;
+listenersStarted=true;
+
+onValue(ref(db,"members"),snap=>{
+membersData=snap.val()||{};
+renderMembers();
+renderAllMembers();
+renderStats();
+},showDatabaseError);
+
+onValue(ref(db,"presence"),snap=>{
+presenceData=snap.val()||{};
+renderMembers();
+renderStats();
 });
 
+onValue(ref(db,"joinRequests"),snap=>{
+requestsData=snap.val()||{};
+renderRequests();
+},showDatabaseError);
+
+const msgQuery=query(ref(db,"messages"),limitToLast(100));
+onValue(msgQuery,snap=>{
+messagesData=snap.val()||{};
+renderMessages();
+},showDatabaseError);
+}
+
+function showDatabaseError(error){
+alert("Database error: "+error.message);
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function memberName(member){
+return member.fullName||member.name||member.username||"Member";
+}
+
+function isOnline(uid){
+return !!(presenceData[uid]&&presenceData[uid].online===true);
+}
+
+function renderStats(){
+const values=Object.entries(membersData).filter(([uid,m])=>m&&m.status==="approved");
+const online=values.filter(([uid])=>isOnline(uid)).length;
+$("stats").innerHTML="Total Members: <b>"+values.length+"</b><br>"+
+"Online: <b style='color:#00d084'>"+online+"</b><br>"+
+"Offline: <b>"+(values.length-online)+"</b>";
+}
+
+window.renderMembers=function(){
+const search=$("memberSearch").value.toLowerCase();
+const list=Object.entries(membersData).filter(([uid,m])=>
+m&&m.status==="approved"&&memberName(m).toLowerCase().includes(search)
+);
+
+if(!list.length){
+$("memberList").innerHTML="<div class='empty'>No members</div>";
+return;
+}
+
+$("memberList").innerHTML=list.map(([uid,m])=>{
+const name=memberName(m);
+const online=isOnline(uid);
+return `<div class="member">
+<div class="avatar">${safe(name.charAt(0).toUpperCase())}</div>
+<div class="memberInfo">
+<div class="memberName">${safe(name)}</div>
+<div class="memberStatus"><span class="dot ${online?'online':'offline'}"></span>${online?'Online':'Offline'}</div>
+</div></div>`;
+}).join("");
+};
+
+function renderRequests(){
+const list=Object.entries(requestsData).filter(([uid,r])=>
+r&&(r.status==="pending"||!r.status)
+);
+
+if(!list.length){
+$("requestsList").innerHTML="<div class='empty'>No pending requests</div>";
+return;
+}
+
+$("requestsList").innerHTML=list.map(([uid,r])=>`
+<div class="request">
+<div class="cardName">${safe(r.fullName||r.name||"New Member")}</div>
+<div class="cardMeta">Request ID: ${safe(uid)}<br>Status: Pending</div>
+<div class="actions">
+<button class="smallBtn approve" onclick="approveMember('${safe(uid)}')">Approve</button>
+<button class="smallBtn reject" onclick="rejectMember('${safe(uid)}')">Reject</button>
+</div></div>`).join("");
+}
+
+window.approveMember=async function(uid){
+if(!confirm("Is member ko approve karna hai?"))return;
+try{
+const snap=await get(ref(db,"members"));
+const existing=snap.val()||{};
+let highest=0;
+Object.values(existing).forEach(m=>{
+const number=parseInt(String(m?.memberID||"").replace("RTU",""),10);
+if(Number.isFinite(number))highest=Math.max(highest,number);
+});
+const request=requestsData[uid];
+if(!request)throw new Error("Join request nahi mila.");
+const fullName=request.fullName||request.name||"Member";
+const memberID="RTU"+String(highest+1).padStart(4,"0");
+
+await set(ref(db,"members/"+uid),{
+fullName,name:fullName,memberID,status:"approved",createdAt:Date.now()
+});
+await update(ref(db,"joinRequests/"+uid),{status:"approved",memberID});
+alert("Member approved successfully! ID: "+memberID);
+}catch(error){alert("Approve failed: "+error.message);}
+};
+
+window.rejectMember=async function(uid){
+if(!confirm("Is request ko reject karna hai?"))return;
+try{
+await update(ref(db,"joinRequests/"+uid),{status:"rejected"});
+alert("Request rejected.");
+}catch(error){alert("Reject failed: "+error.message);}
+};
+
+function renderAllMembers(){
+const list=Object.entries(membersData).filter(([uid,m])=>m&&m.status==="approved");
+if(!list.length){
+$("allMembersList").innerHTML="<div class='empty'>No approved members</div>";
+return;
+}
+$("allMembersList").innerHTML=list.map(([uid,m])=>`
+<div class="memberCard">
+<div class="cardName">${safe(memberName(m))}</div>
+<div class="cardMeta">Member ID: ${safe(m.memberID||"Not assigned")}<br>
+UID: ${safe(uid)}<br>Status: ${isOnline(uid)?"Online":"Offline"}</div>
+<div class="actions"><button class="smallBtn remove" onclick="removeMember('${safe(uid)}')">Remove Member</button></div>
+</div>`).join("");
+}
+
+window.removeMember=async function(uid){
+if(!confirm("Kya is member ko remove karna hai?"))return;
+try{
+await update(ref(db,"members/"+uid),{status:"removed"});
+alert("Member removed successfully.");
+}catch(error){alert("Remove failed: "+error.message);}
+};
+
+function renderMessages(){
+const entries=Object.entries(messagesData).sort((a,b)=>
+(a[1]?.createdAt||0)-(b[1]?.createdAt||0)
+);
+
+if(!entries.length){
+$("messages").innerHTML="<div class='empty'>No messages yet. Start the group chat.</div>";
+return;
+}
+
+$("messages").innerHTML=entries.map(([id,m])=>{
+const mine=m.senderUid===ADMIN_UID;
+const date=m.createdAt?new Date(m.createdAt).toLocaleString():"";
+const quote=m.replyTo?`<div class="replyQuote">${safe(m.replyTo.username)}: ${safe(m.replyTo.text)}</div>`:"";
+
+return `<div class="msg ${mine?'mine':''}">
+<div class="msgTop">${safe(m.username||"Member")}</div>
+${quote}
+<div>${safe(m.text||"")}</div>
+<div class="msgTime">${safe(date)}</div>
+<div class="msgActions">
+<button onclick="replyMessage('${safe(id)}')">Reply</button>
+<button onclick="deleteMessage('${safe(id)}')">Delete</button>
+</div></div>`;
+}).join("");
+
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+
+window.replyMessage=function(id){
+const m=messagesData[id];
+if(!m)return;
+replyData={id,username:m.username||"Member",text:m.text||""};
+$("messageInput").placeholder="Replying to "+replyData.username+"...";
+$("messageInput").focus();
+};
+
+window.sendMessage=async function(){
+const input=$("messageInput");
+const text=input.value.trim();
+if(!text||!currentAdmin)return;
+
+try{
+const newRef=push(ref(db,"messages"));
+const message={
+senderUid:currentAdmin.uid,
+username:"Admin",
+text,
+createdAt:Date.now()
+};
+if(replyData){
+message.replyTo={username:replyData.username,text:replyData.text};
+}
+await set(newRef,message);
+input.value="";
+input.placeholder="Type a group message...";
+replyData=null;
+}catch(error){alert("Message send failed: "+error.message);}
+};
+
+window.deleteMessage=async function(id){
+if(!confirm("Kya ye message delete karna hai?"))return;
+try{
+await remove(ref(db,"messages/"+id));
+}catch(error){alert("Delete failed: "+error.message);}
+};
+
+window.showTab=function(panelId,button){
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+$(panelId).classList.add("active");
+button.classList.add("active");
+};
 </script>
 </body>
 </html>
