@@ -4,177 +4,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RTU Discussion Room</title>
+<meta name="theme-color" content="#080d12">
+<title>RTU DISCUSSION ROOM</title>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #0b141a;
-  color: white;
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
+:root {
+  --bg: #080d12;
+  --panel: #101a20;
+  --panel2: #142229;
+  --green: #00d6a0;
+  --green-dark: #006d55;
+  --text: #f2f7f6;
+  --muted: #91a3a9;
+  --border: rgba(255,255,255,.07);
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app {
+  width: 100%;
+  max-width: 900px;
+  height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* HEADER */
 .header {
-  min-height: 75px;
-  background: #202c33;
+  min-height: 76px;
   display: flex;
   align-items: center;
-  padding: 12px;
   gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  padding: 11px 15px;
+  background: linear-gradient(135deg,#14252b,#0d171d);
+  border-bottom: 1px solid var(--border);
+  z-index: 5;
 }
 
 .logo {
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  background: #075e54;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 16px;
   display: grid;
   place-items: center;
-  font-weight: bold;
-  font-size: 20px;
-  flex-shrink: 0;
+  color: white;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  background: linear-gradient(145deg,#00d6a0,#006b53);
+  box-shadow: 0 5px 18px #00d6a033;
 }
 
-.header h3 {
-  margin: 0 0 5px;
-  font-size: 20px;
+.brand {
+  min-width: 0;
+  flex: 1;
 }
 
-.header small { color: #aebac1; }
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  line-height: 1.3;
+}
 
-#onlineCount {
+.brand small {
   display: block;
-  margin-top: 5px;
-  color: #00d9a0;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
 }
 
-#onlineList {
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #aebac1;
-}
-
-.presenceItem {
+.headerStatus {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
 }
 
-.dot {
+.liveDot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
+  background: var(--green);
+  box-shadow: 0 0 10px #00d6a0;
 }
 
-.dot.online { background: #00d9a0; }
-.dot.offline { background: #89949b; }
+/* MEMBERS SECTION */
+.membersPanel {
+  background: #0e181e;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 13px 11px;
+}
 
-#status {
-  padding: 12px;
+.membersHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.membersHeading strong {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #dce8e6;
+  text-transform: uppercase;
+}
+
+#onlineCount {
+  color: var(--green);
+  font-size: 10px;
+  font-weight: bold;
+}
+
+#onlineList {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-height: 57px;
+  padding: 1px 0 3px;
+}
+
+#onlineList::-webkit-scrollbar {
+  display: none;
+}
+
+.presenceItem {
+  flex: 0 0 55px;
+  width: 55px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.avatarWrap {
+  width: 36px;
+  height: 36px;
+  position: relative;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #d9fff4;
+  background: linear-gradient(145deg,#245b52,#15372f);
+  border: 1px solid #39796a;
+  font-size: 13px;
+  font-weight: bold;
+  overflow: hidden;
+}
+
+.avatar.adminAvatar {
+  color: #fff1c7;
+  background: linear-gradient(145deg,#94732e,#59451b);
+  border-color: #c49c43;
+}
+
+.presenceDot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  right: -1px;
+  bottom: 0;
+  border: 2px solid #0e181e;
+  border-radius: 50%;
+  background: #748188;
+}
+
+.presenceDot.online {
+  background: var(--green);
+  box-shadow: 0 0 7px #00d6a0;
+}
+
+.presenceName {
+  width: 55px;
   text-align: center;
-  color: #aebac1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #bdcbca;
+  font-size: 9px;
+}
+
+.presenceItem.isOnline .presenceName {
+  color: #e6f5f0;
+}
+
+.emptyMembers {
+  color: var(--muted);
+  font-size: 11px;
+  padding: 10px 0;
+}
+
+/* STATUS */
+#status {
+  min-height: 27px;
+  padding: 7px 12px 3px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
   overflow-wrap: anywhere;
+  background: var(--bg);
 }
 
 #typingStatus {
-  min-height: 22px;
-  padding: 0 15px 5px;
-  color: #00d9a0;
-  font-size: 12px;
+  min-height: 20px;
+  padding: 2px 15px 4px;
+  color: var(--green);
+  font-size: 11px;
   font-style: italic;
+  background: var(--bg);
 }
 
+/* CHAT AREA */
 #messages {
-  height: calc(100dvh - 315px);
-  min-height: 180px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 15px 12px;
-  background-color: #0b141a;
-  background-image: radial-gradient(#25343c 0.6px, transparent 0.6px);
-  background-size: 18px 18px;
+  padding: 12px 13px 18px;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(rgba(49,87,81,.22) .7px, transparent .7px);
+  background-size: 20px 20px;
+  overscroll-behavior: contain;
 }
 
-/* WHATSAPP MESSAGE BUBBLES */
+#messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+#messages::-webkit-scrollbar-thumb {
+  background: #29423e;
+  border-radius: 10px;
+}
+
 .message {
-  background: #202c33;
-  padding: 7px 9px;
-  border-radius: 10px 10px 10px 3px;
-  max-width: 85%;
   width: fit-content;
-  margin: 9px 0;
+  max-width: 84%;
+  min-width: 90px;
+  margin: 8px 0;
+  padding: 9px 10px 7px;
+  border: 1px solid rgba(255,255,255,.035);
+  border-radius: 4px 14px 14px 14px;
+  background: #17252c;
+  box-shadow: 0 3px 10px #0002;
   overflow-wrap: anywhere;
   scroll-margin-top: 15px;
 }
 
 .message.mine {
-  background: #005c4b;
   margin-left: auto;
-  border-radius: 10px 10px 3px 10px;
+  background: linear-gradient(145deg,#075b49,#064638);
+  border-radius: 14px 4px 14px 14px;
 }
 
 .message.highlight {
-  outline: 2px solid #00d9a0;
+  outline: 2px solid var(--green);
+  box-shadow: 0 0 15px #00d6a044;
 }
 
 .sender {
-  color: #53bdeb;
-  font-size: 11px;
-  font-weight: 600;
+  color: #5ec9ed;
+  font-size: 10px;
+  font-weight: bold;
   margin-bottom: 5px;
 }
 
 .message.mine .sender {
-  color: #a8e6d5;
+  color: #a5efdb;
 }
 
 .body {
+  color: #f1f6f5;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .time {
-  color: #b6c4ca;
-  font-size: 10px;
+  color: #a7b9b7;
+  font-size: 9px;
   text-align: right;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
-/* WHATSAPP REPLY QUOTE */
+/* REPLY QUOTE */
 .replyQuote {
   width: 100%;
-  max-width: 100%;
-  background: rgba(0,0,0,0.20);
+  background: rgba(0,0,0,.22);
   border-left: 3px solid #53bdeb;
-  padding: 5px 7px;
-  margin-bottom: 6px;
-  border-radius: 4px;
+  padding: 7px 8px;
+  margin-bottom: 7px;
+  border-radius: 5px;
   cursor: pointer;
 }
 
 .message.mine .replyQuote {
-  border-left-color: #00d9a0;
+  border-left-color: var(--green);
 }
 
 .replyQuote strong {
   display: block;
-  color: #53bdeb;
-  font-size: 11px;
-  font-weight: 600;
-  margin-bottom: 2px;
+  color: #69c9ed;
+  font-size: 10px;
+  margin-bottom: 3px;
 }
 
 .message.mine .replyQuote strong {
-  color: #00e6aa;
+  color: #6cf0c5;
 }
 
 .replyQuote span {
@@ -182,154 +349,202 @@ body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  color: #d0dadd;
+  color: #d1ddda;
   font-size: 11px;
   line-height: 15px;
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 
-/* SMALL REPLY ACTION */
+/* MESSAGE ACTIONS */
+.messageActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+}
+
 .replyBtn {
-  background: transparent;
-  color: #b6c4ca;
   border: 0;
-  border-radius: 4px;
-  padding: 3px 4px;
+  background: transparent;
+  color: #a8c3bd;
+  padding: 3px 2px;
   font-size: 10px;
-  margin-top: 3px;
   cursor: pointer;
 }
 
 .replyBtn:active {
-  color: #00d9a0;
+  color: var(--green);
 }
 
 .deleteBtn {
-  background: #dc2626;
+  border: 1px solid #b93838;
+  background: #7f2525;
   color: white;
-  border: 0;
   border-radius: 5px;
-  padding: 5px 7px;
-  font-size: 10px;
+  padding: 4px 7px;
+  font-size: 9px;
   font-weight: bold;
-  margin-top: 6px;
-  margin-left: 4px;
   cursor: pointer;
 }
 
-/* REPLY COMPOSER PREVIEW */
+/* REPLY PREVIEW */
 .replyPreview {
   display: none;
-  position: fixed;
-  bottom: 70px;
-  left: 0;
-  width: 100%;
+  position: relative;
+  flex-shrink: 0;
   min-height: 55px;
-  background: #202c33;
-  padding: 7px 12px;
-  border-left: 3px solid #00a884;
-  z-index: 3;
+  padding: 8px 45px 8px 13px;
+  background: #14242a;
+  border-top: 1px solid var(--border);
+  border-left: 3px solid var(--green);
 }
 
 .replyPreview strong {
-  color: #00d9a0;
-  font-size: 11px;
   display: block;
-  margin-bottom: 3px;
+  color: var(--green);
+  font-size: 11px;
+  margin-bottom: 4px;
 }
 
 .replyPreview span {
   display: block;
-  color: #c5d0d5;
-  font-size: 12px;
+  color: #c4d1ce;
+  font-size: 11px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  padding-right: 30px;
 }
 
 #cancelReply {
   position: absolute;
   right: 12px;
-  top: 7px;
-  background: transparent;
-  color: #aebac1;
+  top: 8px;
   border: 0;
-  font-size: 20px;
+  background: transparent;
+  color: #c1cecb;
+  font-size: 22px;
   cursor: pointer;
 }
 
+/* FOOTER */
 .footer {
-  height: 70px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  background: #202c33;
+  flex-shrink: 0;
+  min-height: 70px;
   display: flex;
   align-items: center;
-  padding: 10px;
-  gap: 8px;
+  gap: 9px;
+  padding: 10px 12px;
+  background: #101b21;
+  border-top: 1px solid var(--border);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 
 #messageInput {
   flex: 1;
   min-width: 0;
-  border: 0;
+  height: 46px;
+  border: 1px solid #2a3d43;
   outline: none;
-  background: #2a3942;
+  background: #1b2a31;
   color: white;
-  padding: 14px;
+  padding: 0 17px;
   border-radius: 25px;
-  font-size: 15px;
+  font-size: 14px;
+}
+
+#messageInput:focus {
+  border-color: #008f70;
+  box-shadow: 0 0 0 2px #00d6a018;
+}
+
+#messageInput::placeholder {
+  color: #8da09f;
 }
 
 #sendBtn {
-  background: #00a884;
-  color: white;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
   border: 0;
   border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  font-size: 20px;
-  flex-shrink: 0;
+  color: #06251d;
+  background: linear-gradient(145deg,#35edbd,#00a77e);
+  font-size: 21px;
+  font-weight: bold;
+  box-shadow: 0 4px 13px #00d6a033;
+  cursor: pointer;
 }
 
-#sendBtn:disabled { opacity: 0.5; }
+#sendBtn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media (min-width: 700px) {
+  .app {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: 0 0 50px #0007;
+  }
+
+  .message {
+    max-width: 70%;
+  }
+}
 </style>
 </head>
 
 <body>
 
-<div class="header">
-  <div class="logo">RTU</div>
-  <div>
-    <h3>RTU DISCUSSION ROOM</h3>
-    <small id="memberName">Connecting...</small>
-    <small id="onlineCount">Online members: --</small>
-    <div id="onlineList">Loading members...</div>
+<div class="app">
+
+  <header class="header">
+    <div class="logo">RTU</div>
+
+    <div class="brand">
+      <h1>RTU DISCUSSION ROOM</h1>
+      <small id="memberName">Connecting...</small>
+    </div>
+
+    <div class="headerStatus">
+      <span class="liveDot"></span>
+      LIVE
+    </div>
+  </header>
+
+  <section class="membersPanel">
+    <div class="membersHeading">
+      <strong>Members</strong>
+      <span id="onlineCount">Online: --</span>
+    </div>
+    <div id="onlineList">
+      <div class="emptyMembers">Loading members...</div>
+    </div>
+  </section>
+
+  <div id="status">Connecting to Firebase...</div>
+  <div id="typingStatus"></div>
+
+  <main id="messages"></main>
+
+  <div class="replyPreview" id="replyPreview">
+    <strong id="replyPreviewName">Replying to</strong>
+    <span id="replyPreviewText"></span>
+    <button id="cancelReply" type="button">×</button>
   </div>
-</div>
 
-<div id="status">Connecting to Firebase...</div>
-<div id="typingStatus"></div>
-<div id="messages"></div>
+  <footer class="footer">
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="Type a message..."
+      maxlength="1000"
+      autocomplete="off"
+      disabled
+    >
+    <button id="sendBtn" type="button" disabled>➤</button>
+  </footer>
 
-<div class="replyPreview" id="replyPreview">
-  <strong id="replyPreviewName">Replying to</strong>
-  <span id="replyPreviewText"></span>
-  <button id="cancelReply" type="button">×</button>
-</div>
-
-<div class="footer">
-  <input
-    id="messageInput"
-    placeholder="Type a message..."
-    maxlength="1000"
-    autocomplete="off"
-    disabled
-  >
-  <button id="sendBtn" disabled>➤</button>
 </div>
 
 <script type="module">
@@ -379,19 +594,16 @@ let sending = false;
 let typingTimer = null;
 let selectedReply = null;
 
-// REPLY SYSTEM
+/* REPLY SYSTEM */
 
 function startReply(messageId, messageUsername, messageText) {
-
   selectedReply = {
     id: messageId,
     username: messageUsername,
     text: messageText
   };
 
-  replyPreviewName.textContent =
-    "Replying to " + messageUsername;
-
+  replyPreviewName.textContent = "Replying to " + messageUsername;
   replyPreviewText.textContent = messageText;
   replyPreview.style.display = "block";
   input.focus();
@@ -405,10 +617,7 @@ function cancelReplySelection() {
 cancelReply.addEventListener("click", cancelReplySelection);
 
 function scrollToMessage(messageId) {
-
-  const target = document.getElementById(
-    "message-" + messageId
-  );
+  const target = document.getElementById("message-" + messageId);
 
   if (!target) {
     statusBox.textContent =
@@ -428,22 +637,13 @@ function scrollToMessage(messageId) {
   }, 1800);
 }
 
-// ONLINE / OFFLINE SYSTEM
+/* ONLINE / OFFLINE SYSTEM */
 
 async function setupPresence() {
-
-  const myPresenceRef = ref(
-    db,
-    "presence/" + currentUser.uid
-  );
-
-  const myTypingRef = ref(
-    db,
-    "presence/" + currentUser.uid + "/typing"
-  );
+  const myPresenceRef = ref(db, "presence/" + currentUser.uid);
+  const myTypingRef = ref(db, "presence/" + currentUser.uid + "/typing");
 
   try {
-
     await onDisconnect(myPresenceRef).set({
       username: username,
       online: false,
@@ -460,79 +660,93 @@ async function setupPresence() {
       lastChanged: serverTimestamp()
     });
 
-    const allPresenceRef = ref(db, "presence");
-
     onValue(
-      allPresenceRef,
-
+      ref(db, "presence"),
       snapshot => {
-
         let count = 0;
+        const members = [];
+        const typingMembers = [];
+
         onlineList.innerHTML = "";
 
         if (!snapshot.exists()) {
           onlineList.textContent = "No members found";
-          onlineCount.textContent = "Online members: 0";
+          onlineCount.textContent = "Online: 0";
           typingStatus.textContent = "";
           return;
         }
 
-        const members = [];
-        const typingMembers = [];
-
         snapshot.forEach(child => {
-
           const data = child.val();
 
           if (!data || !data.username) return;
 
+          const isOnline = data.online === true;
+
           members.push({
             uid: child.key,
             username: data.username,
-            online: data.online === true
+            online: isOnline
           });
 
-          if (data.online === true) count++;
+          if (isOnline) count++;
 
           if (
-            data.online === true &&
+            isOnline &&
             data.typing === true &&
             child.key !== currentUser.uid
           ) {
             typingMembers.push(data.username);
           }
-
         });
 
+        /* Online members first */
         members.sort((a, b) =>
           Number(b.online) - Number(a.online)
         );
 
-        onlineCount.textContent =
-          "🟢 Online members: " + count;
+        onlineCount.textContent = "🟢 Online: " + count;
 
         members.forEach(member => {
-
           const item = document.createElement("div");
-          item.className = "presenceItem";
+          item.className =
+            "presenceItem" +
+            (member.online ? " isOnline" : "");
+
+          const avatarWrap = document.createElement("div");
+          avatarWrap.className = "avatarWrap";
+
+          const avatar = document.createElement("div");
+          avatar.className = "avatar";
+
+          if (member.uid === ADMIN_UID) {
+            avatar.classList.add("adminAvatar");
+          }
+
+          avatar.textContent =
+            (member.username.trim().charAt(0) || "?").toUpperCase();
 
           const dot = document.createElement("span");
-          dot.className = member.online
-            ? "dot online"
-            : "dot offline";
+          dot.className =
+            "presenceDot" +
+            (member.online ? " online" : "");
 
-          const name = document.createElement("span");
+          avatarWrap.append(avatar, dot);
 
+          const name = document.createElement("div");
+          name.className = "presenceName";
           name.textContent =
             member.username +
-            (member.uid === ADMIN_UID ? " (Admin)" : "") +
-            (member.uid === currentUser.uid ? " (You)" : "") +
-            (member.online ? " • Online" : " • Offline");
+            (member.uid === currentUser.uid ? " (You)" : "");
 
-          item.append(dot, name);
+          item.append(avatarWrap, name);
           onlineList.appendChild(item);
-
         });
+
+        if (members.length === 0) {
+          onlineList.innerHTML =
+            '<div class="emptyMembers">No members found</div>';
+        }
 
         if (typingMembers.length === 1) {
           typingStatus.textContent =
@@ -543,7 +757,6 @@ async function setupPresence() {
         } else {
           typingStatus.textContent = "";
         }
-
       },
 
       error => {
@@ -554,18 +767,15 @@ async function setupPresence() {
     );
 
   } catch (error) {
-
     console.error("PRESENCE ERROR:", error);
     onlineCount.textContent = "Online status unavailable";
     onlineList.textContent = "Presence setup failed";
-
   }
 }
 
-// TYPING STATUS SYSTEM
+/* TYPING STATUS */
 
 async function updateTypingStatus(isTyping) {
-
   if (!currentUser) return;
 
   try {
@@ -576,50 +786,39 @@ async function updateTypingStatus(isTyping) {
   } catch (error) {
     console.error("TYPING STATUS ERROR:", error);
   }
-
 }
 
 input.addEventListener("input", () => {
-
   if (typingTimer) clearTimeout(typingTimer);
 
   if (input.value.trim().length > 0) {
-
     updateTypingStatus(true);
 
     typingTimer = setTimeout(() => {
       updateTypingStatus(false);
+      typingTimer = null;
     }, 2000);
-
   } else {
     updateTypingStatus(false);
   }
-
 });
 
 input.addEventListener("blur", () => {
-
   if (typingTimer) {
     clearTimeout(typingTimer);
     typingTimer = null;
   }
 
   updateTypingStatus(false);
-
 });
 
-// START CHAT
+/* START CHAT */
 
 async function startChat() {
-
   try {
-
     statusBox.textContent = "Connecting to Firebase...";
 
-    await setPersistence(
-      auth,
-      browserLocalPersistence
-    );
+    await setPersistence(auth, browserLocalPersistence);
 
     if (auth.currentUser) {
       currentUser = auth.currentUser;
@@ -631,9 +830,8 @@ async function startChat() {
     console.log("Current UID:", currentUser.uid);
 
     if (currentUser.uid === ADMIN_UID) {
-
       username = "RTU ADMIN";
-      memberName.textContent = "RTU ADMIN • Online";
+      memberName.textContent = "RTU ADMIN • Administrator";
       statusBox.textContent = "Welcome Admin! You can now chat.";
 
       input.disabled = false;
@@ -646,19 +844,13 @@ async function startChat() {
 
     statusBox.textContent = "Checking member approval...";
 
-    const memberRef = ref(
-      db,
-      "members/" + currentUser.uid
-    );
-
+    const memberRef = ref(db, "members/" + currentUser.uid);
     const snapshot = await get(memberRef);
 
     if (!snapshot.exists()) {
-
       memberName.textContent = "Not registered";
       statusBox.textContent =
-        "MEMBER NOT FOUND. Current UID: " + currentUser.uid;
-
+        "MEMBER NOT FOUND. Please register from member.html.";
       return;
     }
 
@@ -674,7 +866,7 @@ async function startChat() {
       throw new Error("Username not found in member profile.");
     }
 
-    memberName.textContent = username + " • Online";
+    memberName.textContent = username + " • Member";
     statusBox.textContent = "Welcome to RTU Discussion Room!";
 
     input.disabled = false;
@@ -684,7 +876,6 @@ async function startChat() {
     listenMessages();
 
   } catch (error) {
-
     console.error("CHAT ERROR:", error);
 
     statusBox.textContent =
@@ -696,15 +887,12 @@ async function startChat() {
     memberName.textContent = "Connection Error";
     input.disabled = true;
     sendBtn.disabled = true;
-
   }
-
 }
 
-// LISTEN TO MESSAGES
+/* LISTEN TO MESSAGES */
 
 function listenMessages() {
-
   const messagesQuery = query(
     ref(db, "messages"),
     limitToLast(100)
@@ -712,9 +900,7 @@ function listenMessages() {
 
   onValue(
     messagesQuery,
-
     snapshot => {
-
       messagesBox.innerHTML = "";
 
       if (!snapshot.exists()) {
@@ -723,14 +909,12 @@ function listenMessages() {
       }
 
       snapshot.forEach(child => {
-
         const messageId = child.key;
         const data = child.val();
 
         const card = document.createElement("div");
 
         card.id = "message-" + messageId;
-
         card.className =
           "message" +
           (data.senderUid === currentUser.uid ? " mine" : "");
@@ -739,9 +923,7 @@ function listenMessages() {
         sender.className = "sender";
         sender.textContent = data.username || "Member";
 
-        // REPLY QUOTE
         if (data.replyToId) {
-
           const quote = document.createElement("div");
           quote.className = "replyQuote";
 
@@ -777,59 +959,52 @@ function listenMessages() {
 
         card.append(sender, body, time);
 
-        // REPLY BUTTON FOR EVERYONE
+        const actions = document.createElement("div");
+        actions.className = "messageActions";
+
         const replyButton = document.createElement("button");
         replyButton.className = "replyBtn";
         replyButton.textContent = "↩ Reply";
 
         replyButton.addEventListener("click", () => {
-
           startReply(
             messageId,
             data.username || "Member",
             data.text || ""
           );
-
         });
 
-        card.appendChild(replyButton);
+        actions.appendChild(replyButton);
 
-        // ADMIN DELETE BUTTON
         if (currentUser.uid === ADMIN_UID) {
-
           const deleteButton = document.createElement("button");
           deleteButton.className = "deleteBtn";
-          deleteButton.textContent = "🗑️ DELETE";
+          deleteButton.textContent = "DELETE";
 
           deleteButton.addEventListener("click", () => {
             deleteMessage(messageId, data.text || "");
           });
 
-          card.appendChild(deleteButton);
-
+          actions.appendChild(deleteButton);
         }
 
+        card.appendChild(actions);
         messagesBox.appendChild(card);
-
       });
 
       messagesBox.scrollTop = messagesBox.scrollHeight;
-
     },
 
     error => {
       statusBox.textContent =
         "MESSAGE LIST ERROR: " + error.message;
     }
-
   );
-
 }
 
-// ADMIN DELETE MESSAGE
+/* ADMIN DELETE MESSAGE */
 
 async function deleteMessage(messageId, messageText) {
-
   if (!currentUser || currentUser.uid !== ADMIN_UID) {
     statusBox.textContent = "Only Admin can delete messages.";
     return;
@@ -843,17 +1018,13 @@ async function deleteMessage(messageId, messageText) {
   if (!confirmed) return;
 
   try {
-
     statusBox.textContent = "Deleting message...";
 
-    await remove(
-      ref(db, "messages/" + messageId)
-    );
+    await remove(ref(db, "messages/" + messageId));
 
     statusBox.textContent = "Message deleted successfully.";
 
   } catch (error) {
-
     console.error("DELETE MESSAGE ERROR:", error);
 
     statusBox.textContent =
@@ -861,19 +1032,15 @@ async function deleteMessage(messageId, messageText) {
       (error.code || "") +
       " " +
       error.message;
-
   }
-
 }
 
-// SEND MESSAGE WITH REPLY
+/* SEND MESSAGE WITH REPLY */
 
 async function sendMessage() {
-
   if (sending || !currentUser) return;
 
   const text = input.value.trim();
-
   if (!text) return;
 
   sending = true;
@@ -887,7 +1054,6 @@ async function sendMessage() {
   await updateTypingStatus(false);
 
   try {
-
     const messageRef = push(ref(db, "messages"));
 
     const newMessage = {
@@ -898,11 +1064,9 @@ async function sendMessage() {
     };
 
     if (selectedReply) {
-
       newMessage.replyToId = selectedReply.id;
       newMessage.replyToUsername = selectedReply.username;
       newMessage.replyToText = selectedReply.text;
-
     }
 
     await set(messageRef, newMessage);
@@ -911,7 +1075,6 @@ async function sendMessage() {
     cancelReplySelection();
 
   } catch (error) {
-
     console.error("SEND MESSAGE ERROR:", error);
 
     statusBox.textContent =
@@ -921,28 +1084,23 @@ async function sendMessage() {
       error.message;
 
   } finally {
-
     sending = false;
     sendBtn.disabled = false;
-
   }
-
 }
 
-// BUTTON EVENTS
+/* BUTTON EVENTS */
 
 sendBtn.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", event => {
-
   if (event.key === "Enter") {
     event.preventDefault();
     sendMessage();
   }
-
 });
 
-// START APPLICATION
+/* START APPLICATION */
 
 startChat();
 
