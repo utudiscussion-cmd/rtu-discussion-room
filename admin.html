@@ -193,12 +193,7 @@ const loginUID=String(result.user.uid);
 
 if(!uidMatches(loginUID)){
 await signOut(auth);
-$("loginNotice").textContent=
-"UID MISMATCH\n"+
-"Login UID: ["+loginUID+"]\n"+
-"Admin UID: ["+ADMIN_UID+"]\n"+
-"Login Length: "+loginUID.length+
-" | Admin Length: "+ADMIN_UID.length;
+$("loginNotice").textContent="You are not authorized as Admin.";
 return;
 }
 
@@ -337,34 +332,61 @@ $("requestsList").innerHTML=list.map(([uid,r])=>`
 }
 
 window.approveMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid)){
+alert("Admin authorization required.");
+return;
+}
 if(!confirm("Is member ko approve karna hai?"))return;
+
 try{
+const request=requestsData[uid];
+if(!request)throw new Error("Join request nahi mila.");
+
 const snap=await get(ref(db,"members"));
 const existing=snap.val()||{};
 let highest=0;
+
 Object.values(existing).forEach(m=>{
 const number=parseInt(String(m?.memberID||"").replace("RTU",""),10);
 if(Number.isFinite(number))highest=Math.max(highest,number);
 });
-const request=requestsData[uid];
-if(!request)throw new Error("Join request nahi mila.");
+
 const fullName=request.fullName||request.name||"Member";
 const memberID="RTU"+String(highest+1).padStart(4,"0");
 
 await set(ref(db,"members/"+uid),{
-fullName,name:fullName,memberID,status:"approved",createdAt:Date.now()
+fullName:fullName,
+name:fullName,
+memberID:memberID,
+status:"approved",
+createdAt:Date.now()
 });
-await update(ref(db,"joinRequests/"+uid),{status:"approved",memberID});
+
+// Important: Do not write memberID inside joinRequests.
+// Current Firebase Rules allow only fullName, status and createdAt there.
+await update(ref(db,"joinRequests/"+uid),{
+status:"approved"
+});
+
 alert("Member approved successfully! ID: "+memberID);
-}catch(error){alert("Approve failed: "+error.message);}
+
+}catch(error){
+alert("Approve failed: "+error.code+" - "+error.message);
+}
 };
 
 window.rejectMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid)){
+alert("Admin authorization required.");
+return;
+}
 if(!confirm("Is request ko reject karna hai?"))return;
 try{
 await update(ref(db,"joinRequests/"+uid),{status:"rejected"});
 alert("Request rejected.");
-}catch(error){alert("Reject failed: "+error.message);}
+}catch(error){
+alert("Reject failed: "+error.code+" - "+error.message);
+}
 };
 
 function renderAllMembers(){
@@ -383,11 +405,17 @@ UID: ${safe(uid)}<br>Status: ${isOnline(uid)?"Online":"Offline"}</div>
 }
 
 window.removeMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid)){
+alert("Admin authorization required.");
+return;
+}
 if(!confirm("Kya is member ko remove karna hai?"))return;
 try{
 await update(ref(db,"members/"+uid),{status:"removed"});
 alert("Member removed successfully.");
-}catch(error){alert("Remove failed: "+error.message);}
+}catch(error){
+alert("Remove failed: "+error.code+" - "+error.message);
+}
 };
 
 function renderMessages(){
@@ -403,7 +431,7 @@ return;
 $("messages").innerHTML=entries.map(([id,m])=>{
 const mine=m.senderUid===ADMIN_UID;
 const date=m.createdAt?new Date(m.createdAt).toLocaleString():"";
-const quote=m.replyTo?`<div class="replyQuote">${safe(m.replyTo.username)}: ${safe(m.replyTo.text)}</div>`:"";
+const quote=m.replyToId?`<div class="replyQuote">${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>`:"";
 
 return `<div class="msg ${mine?'mine':''}">
 <div class="msgTop">${safe(m.username||"Member")}</div>
@@ -422,7 +450,11 @@ $("messages").scrollTop=$("messages").scrollHeight;
 window.replyMessage=function(id){
 const m=messagesData[id];
 if(!m)return;
-replyData={id,username:m.username||"Member",text:m.text||""};
+replyData={
+id:id,
+username:m.username||"Member",
+text:m.text||""
+};
 $("messageInput").placeholder="Replying to "+replyData.username+"...";
 $("messageInput").focus();
 };
@@ -436,25 +468,38 @@ try{
 const newRef=push(ref(db,"messages"));
 const message={
 senderUid:currentAdmin.uid,
-username:"Admin",
-text,
+username:"RTU ADMIN",
+text:text,
 createdAt:Date.now()
 };
+
 if(replyData){
-message.replyTo={username:replyData.username,text:replyData.text};
+message.replyToId=replyData.id;
+message.replyToUsername=replyData.username;
+message.replyToText=replyData.text;
 }
+
 await set(newRef,message);
 input.value="";
 input.placeholder="Type a group message...";
 replyData=null;
-}catch(error){alert("Message send failed: "+error.message);}
+
+}catch(error){
+alert("Message send failed: "+error.code+" - "+error.message);
+}
 };
 
 window.deleteMessage=async function(id){
+if(!currentAdmin||!uidMatches(currentAdmin.uid)){
+alert("Admin authorization required.");
+return;
+}
 if(!confirm("Kya ye message delete karna hai?"))return;
 try{
 await remove(ref(db,"messages/"+id));
-}catch(error){alert("Delete failed: "+error.message);}
+}catch(error){
+alert("Delete failed: "+error.code+" - "+error.message);
+}
 };
 
 window.showTab=function(panelId,button){
