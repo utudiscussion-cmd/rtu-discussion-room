@@ -6,10 +6,7 @@
 <meta name="theme-color" content="#080d12">
 <title>RTU DISCUSSION ROOM</title>
 <style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root {
     --bg: #080d12;
     --panel: #101a20;
@@ -18,465 +15,130 @@
     --border: rgba(255, 255, 255, 0.08);
   }
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    color: #f2f7f6;
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; font-family: Arial, sans-serif;
+    background: var(--bg); color: #f2f7f6;
   }
   .app {
-    width: 100%;
-    max-width: 100%;
-    height: 100dvh;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg);
-    position: relative;
-    overflow: hidden;
+    width: 100%; height: 100dvh; display: flex;
+    flex-direction: column; background: var(--bg); overflow: hidden;
   }
   .header {
-    min-height: 74px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
+    min-height: 74px; flex-shrink: 0; display: flex; align-items: center;
+    gap: 12px; padding: 10px 14px;
     background: linear-gradient(135deg, #14252b, #0d171d);
     border-bottom: 1px solid var(--border);
-    z-index: 2;
   }
   .logo {
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid var(--green);
+    width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--green);
     box-shadow: 0 4px 14px #00d6a033;
   }
-  .brand {
-    min-width: 0;
-    flex: 1;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    line-height: 1.3;
-  }
-  .brand small {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 3px;
-    overflow-wrap: anywhere;
-  }
-  .headerStatus {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--green);
-    font-size: 11px;
-    font-weight: bold;
-    white-space: nowrap;
-  }
-  .liveDot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 10px #00d6a0;
-  }
-  .membersPanel {
-    flex-shrink: 0;
-    background: #0e181e;
-    border-bottom: 1px solid var(--border);
-    padding: 9px 13px 10px;
-  }
-  .membersHeading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-  .membersHeading strong {
-    font-size: 11px;
-    letter-spacing: 1px;
-    color: #dce8e6;
-    text-transform: uppercase;
-  }
-  #onlineCount {
-    color: var(--green);
-    font-size: 10px;
-    font-weight: bold;
-  }
-  #onlineList {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    min-height: 55px;
-    padding: 1px 0 3px;
-  }
-  #onlineList::-webkit-scrollbar {
-    display: none;
-  }
-  .presenceItem {
-    flex: 0 0 55px;
-    width: 55px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    position: relative;
-  }
-  .avatarWrap {
-    width: 36px;
-    height: 36px;
-    position: relative;
-  }
+  .brand { min-width: 0; flex: 1; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+  .headerStatus { display: flex; align-items: center; gap: 6px; color: var(--green); font-size: 11px; font-weight: bold; }
+  .liveDot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px #00d6a0; }
+  .membersPanel { flex-shrink: 0; background: #0e181e; border-bottom: 1px solid var(--border); padding: 9px 13px 10px; }
+  .membersHeading { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px; }
+  .membersHeading strong { letter-spacing: 1px; color: #dce8e6; text-transform: uppercase; }
+  #onlineCount { color: var(--green); font-size: 10px; font-weight: bold; }
+  #onlineList { display: flex; gap: 13px; overflow-x: auto; scrollbar-width: none; min-height: 55px; }
+  #onlineList::-webkit-scrollbar { display: none; }
+  .presenceItem { flex: 0 0 55px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .avatarWrap { width: 36px; height: 36px; position: relative; }
   .avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    color: #d9fff4;
-    background: linear-gradient(145deg, #245b52, #15372f);
-    border: 1px solid #39796a;
-    font-size: 13px;
-    font-weight: bold;
-    overflow: hidden;
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    color: #d9fff4; background: linear-gradient(145deg, #245b52, #15372f);
+    border: 1px solid #39796a; font-size: 13px; font-weight: bold;
   }
-  .avatar.adminAvatar {
-    color: #fff1c7;
-    background: linear-gradient(145deg, #94732e, #59451b);
-    border-color: #c49c43;
-  }
+  .avatar.adminAvatar { color: #fff1c7; background: linear-gradient(145deg, #94732e, #59451b); border-color: #c49c43; }
   .presenceDot {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    right: -1px;
-    bottom: 0;
-    border: 2px solid #0e181e;
-    border-radius: 50%;
-    background: #748188;
+    position: absolute; width: 10px; height: 10px; right: -1px; bottom: 0;
+    border: 2px solid #0e181e; border-radius: 50%; background: #748188;
   }
-  .presenceDot.online {
-    background: var(--green);
-    box-shadow: 0 0 7px #00d6a0;
-  }
-  .presenceName {
-    width: 55px;
-    text-align: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: #bdcbca;
-    font-size: 9px;
-  }
-  .presenceItem.isOnline .presenceName {
-    color: #e6f5f0;
-  }
-  .emptyMembers {
-    color: var(--muted);
-    font-size: 11px;
-    padding: 10px 0;
-  }
+  .presenceDot.online { background: var(--green); box-shadow: 0 0 7px #00d6a0; }
+  .presenceName { width: 55px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bdcbca; font-size: 9px; }
+  .emptyMembers { color: var(--muted); font-size: 11px; padding: 10px 0; }
   #status {
-    flex-shrink: 0;
-    min-height: 24px;
-    padding: 6px 12px 2px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 10px;
-    overflow-wrap: anywhere;
-    background: var(--bg);
+    flex-shrink: 0; min-height: 24px; padding: 6px 12px 2px;
+    text-align: center; color: var(--muted); font-size: 10.5px;
+    overflow-wrap: anywhere; background: var(--bg);
   }
-  #typingStatus {
-    flex-shrink: 0;
-    min-height: 18px;
-    padding: 2px 15px 4px;
-    color: var(--green);
-    font-size: 11px;
-    font-style: italic;
-    background: var(--bg);
-  }
+  #typingStatus { flex-shrink: 0; min-height: 18px; padding: 2px 15px 4px; color: var(--green); font-size: 11px; font-style: italic; background: var(--bg); }
   #messages {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 12px 13px 18px;
+    flex: 1; min-height: 0; overflow-y: auto; padding: 12px 13px 18px;
     background-color: var(--bg);
     background-image: radial-gradient(rgba(49, 87, 81, 0.22) 0.7px, transparent 0.7px);
     background-size: 20px 20px;
-    overscroll-behavior: contain;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  #messages::-webkit-scrollbar {
-    width: 4px;
-  }
-  #messages::-webkit-scrollbar-thumb {
-    background: #29423e;
-    border-radius: 10px;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .message {
-    width: fit-content;
-    max-width: 84%;
-    min-width: 90px;
-    padding: 9px 10px 7px;
+    width: fit-content; max-width: 84%; min-width: 90px; padding: 9px 10px 7px;
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 4px 14px 14px 14px;
-    background: #17252c;
-    color: #f1f6f5;
-    box-shadow: 0 3px 10px #0002;
-    overflow-wrap: anywhere;
-    scroll-margin-top: 15px;
+    background: #17252c; color: #f1f6f5; overflow-wrap: anywhere;
     align-self: flex-start;
   }
   .message.mine {
     align-self: flex-end;
     background: linear-gradient(145deg, #075b49, #064638);
     border-radius: 14px 4px 14px 14px;
-    color: #f1f6f5;
   }
-  .message.highlight {
-    outline: 2px solid var(--green);
-    box-shadow: 0 0 15px #00d6a044;
-  }
-  .sender {
-    color: #5ec9ed;
-    font-size: 10px;
-    font-weight: bold;
-    margin-bottom: 5px;
-  }
-  .message.mine .sender {
-    color: #a5efdb;
-  }
-  .body {
-    color: #f1f6f5;
-    font-size: 14px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .time {
-    color: #a7b9b7;
-    font-size: 9px;
-    text-align: right;
-    margin-top: 6px;
-  }
+  .message.highlight { outline: 2px solid var(--green); }
+  .sender { color: #5ec9ed; font-size: 10px; font-weight: bold; margin-bottom: 5px; }
+  .message.mine .sender { color: #a5efdb; }
+  .body { color: #f1f6f5; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .time { color: #a7b9b7; font-size: 9px; text-align: right; margin-top: 6px; }
   .replyQuote {
-    width: 100%;
-    background: rgba(0, 0, 0, 0.22);
-    border-left: 3px solid #53bdeb;
-    padding: 7px 8px;
-    margin-bottom: 7px;
-    border-radius: 5px;
-    cursor: pointer;
+    background: rgba(0, 0, 0, 0.22); border-left: 3px solid #53bdeb;
+    padding: 6px 8px; margin-bottom: 6px; border-radius: 5px; cursor: pointer;
+    font-size: 11px; color: #d1ddda;
   }
-  .message.mine .replyQuote {
-    border-left-color: var(--green);
-  }
-  .replyQuote strong {
-    display: block;
-    color: #69c9ed;
-    font-size: 10px;
-    margin-bottom: 3px;
-  }
-  .message.mine .replyQuote strong {
-    color: #6cf0c5;
-  }
-  .replyQuote span {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    color: #d1ddda;
-    font-size: 11px;
-    line-height: 15px;
-    white-space: normal;
-  }
-  .messageActions {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 5px;
-  }
-  .replyBtn {
-    border: 0;
-    background: transparent;
-    color: #a8c3bd;
-    padding: 3px 2px;
-    font-size: 10px;
-    cursor: pointer;
-  }
-  .deleteBtn {
-    border: 1px solid #b93838;
-    background: #7f2525;
-    color: white;
-    border-radius: 5px;
-    padding: 4px 7px;
-    font-size: 9px;
-    font-weight: bold;
-    cursor: pointer;
-  }
+  .messageActions { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+  .replyBtn { border: 0; background: transparent; color: #a8c3bd; padding: 2px; font-size: 10px; cursor: pointer; }
+  .deleteBtn { border: 1px solid #b93838; background: #7f2525; color: white; border-radius: 5px; padding: 3px 7px; font-size: 9px; font-weight: bold; cursor: pointer; }
   .mediaPhoto {
-    display: block;
-    width: 100%;
-    max-width: 280px;
-    max-height: 320px;
-    object-fit: contain;
-    border-radius: 9px;
-    margin-top: 5px;
-    background: #0a1115;
-    cursor: pointer;
+    display: block; width: 100%; max-width: 280px; max-height: 320px;
+    object-fit: contain; border-radius: 9px; margin-top: 5px; background: #0a1115; cursor: pointer;
   }
   .imgModal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.92);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    padding: 16px;
-    gap: 14px;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 9999; padding: 16px; gap: 14px;
   }
-  .imgModal.open {
-    display: flex;
-  }
-  .imgModal img {
-    max-width: 100%;
-    max-height: 75vh;
-    object-fit: contain;
-    border-radius: 10px;
-  }
-  .imgModalActions {
-    display: flex;
-    gap: 12px;
-  }
+  .imgModal.open { display: flex; }
+  .imgModal img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 10px; }
+  .imgModalActions { display: flex; gap: 12px; }
   .imgModalActions a, .imgModalActions button {
-    padding: 11px 20px;
-    border-radius: 8px;
-    border: 0;
-    font-size: 14px;
-    font-weight: bold;
-    text-decoration: none;
-    cursor: pointer;
+    padding: 11px 20px; border-radius: 8px; border: 0; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer;
   }
-  .downloadBtn {
-    background: #00a884;
-    color: #fff;
-  }
-  .closeModalBtn {
-    background: #293941;
-    color: #fff;
-  }
+  .downloadBtn { background: #00a884; color: #fff; }
+  .closeModalBtn { background: #293941; color: #fff; }
   .replyPreview {
-    display: none;
-    position: relative;
-    flex-shrink: 0;
-    min-height: 52px;
-    padding: 8px 45px 8px 13px;
-    background: #14242a;
-    border-top: 1px solid var(--border);
-    border-left: 3px solid var(--green);
+    display: none; position: relative; flex-shrink: 0; padding: 8px 42px 8px 13px;
+    background: #14242a; border-top: 1px solid var(--border); border-left: 3px solid var(--green);
   }
-  .replyPreview strong {
-    display: block;
-    color: var(--green);
-    font-size: 11px;
-    margin-bottom: 3px;
-  }
-  .replyPreview span {
-    display: block;
-    color: #c4d1ce;
-    font-size: 11px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  #cancelReply {
-    position: absolute;
-    right: 12px;
-    top: 8px;
-    border: 0;
-    background: transparent;
-    color: #c1cecb;
-    font-size: 22px;
-    cursor: pointer;
-  }
+  .replyPreview strong { display: block; color: var(--green); font-size: 11px; margin-bottom: 3px; }
+  .replyPreview span { display: block; color: #c4d1ce; font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #cancelReply { position: absolute; right: 12px; top: 8px; border: 0; background: transparent; color: #c1cecb; font-size: 22px; cursor: pointer; }
   .footer {
-    flex-shrink: 0;
-    min-height: 68px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #101b21;
-    border-top: 1px solid var(--border);
+    flex-shrink: 0; min-height: 68px; display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; background: #101b21; border-top: 1px solid var(--border);
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   #messageInput {
-    flex: 1;
-    min-width: 0;
-    height: 46px;
-    border: 1px solid #2a3d43;
-    outline: none;
-    background: #1b2a31;
-    color: white;
-    padding: 0 15px;
-    border-radius: 25px;
-    font-size: 14px;
-  }
-  #messageInput:focus {
-    border-color: #008f70;
-    box-shadow: 0 0 0 2px #00d6a018;
-  }
-  #messageInput::placeholder {
-    color: #8da09f;
+    flex: 1; min-width: 0; height: 46px; border: 1px solid #2a3d43; outline: none;
+    background: #1b2a31; color: white; padding: 0 15px; border-radius: 25px; font-size: 14px;
   }
   #sendBtn, #photoBtn {
-    width: 46px;
-    height: 46px;
-    flex-shrink: 0;
-    border: 0;
-    border-radius: 50%;
-    color: #06251d;
-    background: linear-gradient(145deg, #35edbd, #00a77e);
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
+    width: 46px; height: 46px; flex-shrink: 0; border: 0; border-radius: 50%;
+    font-size: 20px; font-weight: bold; cursor: pointer;
   }
-  #photoBtn {
-    background: #263d43;
-    color: #bdf8e8;
-    font-size: 21px;
-  }
-  #sendBtn:disabled, #photoBtn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  #photoInput {
-    display: none;
-  }
-  @media (min-width: 700px) {
-    .message {
-      max-width: 70%;
-    }
-  }
+  #sendBtn { color: #06251d; background: linear-gradient(145deg, #35edbd, #00a77e); }
+  #photoBtn { background: #263d43; color: #bdf8e8; font-size: 21px; }
+  #sendBtn:disabled, #photoBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+  #photoInput { display: none; }
 </style>
 </head>
 <body>
@@ -487,9 +149,7 @@
       <h1>RTU DISCUSSION ROOM</h1>
       <small id="memberName">Connecting...</small>
     </div>
-    <div class="headerStatus">
-      <span class="liveDot"></span>LIVE
-    </div>
+    <div class="headerStatus"><span class="liveDot"></span>LIVE</div>
   </header>
 
   <section class="membersPanel">
@@ -497,9 +157,7 @@
       <strong>Members</strong>
       <span id="onlineCount">Online: --</span>
     </div>
-    <div id="onlineList">
-      <div class="emptyMembers">Loading members...</div>
-    </div>
+    <div id="onlineList"><div class="emptyMembers">Loading members...</div></div>
   </section>
 
   <div id="status">Connecting to Firebase...</div>
@@ -529,36 +187,29 @@
 </div>
 
 <script type="module">
-import { auth, db, signInAnonymously } from "./firebase-config.js";
-import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { ref, get, push, set, remove, onValue, query, limitToLast, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { auth, db } from "./firebase-config.js";
+import {
+  signInAnonymously,
+  setPersistence,
+  browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  ref, get, push, set, remove, onValue, query, limitToLast, onDisconnect, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
 const CLOUDINARY_CLOUD_NAME = "ahowboir";
 const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
 
 const $ = id => document.getElementById(id);
-const messagesBox = $("messages"),
-      statusBox = $("status"),
-      input = $("messageInput"),
-      sendBtn = $("sendBtn"),
-      photoBtn = $("photoBtn"),
-      photoInput = $("photoInput"),
-      memberName = $("memberName"),
-      onlineCount = $("onlineCount"),
-      onlineList = $("onlineList"),
-      typingStatus = $("typingStatus"),
-      replyPreview = $("replyPreview"),
-      replyPreviewName = $("replyPreviewName"),
-      replyPreviewText = $("replyPreviewText"),
+const messagesBox = $("messages"), statusBox = $("status"), input = $("messageInput"),
+      sendBtn = $("sendBtn"), photoBtn = $("photoBtn"), photoInput = $("photoInput"),
+      memberName = $("memberName"), onlineCount = $("onlineCount"), onlineList = $("onlineList"),
+      typingStatus = $("typingStatus"), replyPreview = $("replyPreview"),
+      replyPreviewName = $("replyPreviewName"), replyPreviewText = $("replyPreviewText"),
       cancelReply = $("cancelReply");
 
-let currentUser = null,
-    username = "",
-    sending = false,
-    uploading = false,
-    typingTimer = null,
-    selectedReply = null;
+let currentUser = null, username = "", sending = false, uploading = false, typingTimer = null, selectedReply = null;
 
 function openImageModal(url, name) {
   $("modalImg").src = url;
@@ -567,21 +218,12 @@ function openImageModal(url, name) {
   $("modalDownload").setAttribute("download", name || "RTU_Photo.jpg");
   $("imgModal").classList.add("open");
 }
-
-function closeImageModal() {
-  $("imgModal").classList.remove("open");
-  $("modalImg").src = "";
-}
-
+function closeImageModal() { $("imgModal").classList.remove("open"); $("modalImg").src = ""; }
 $("modalClose").addEventListener("click", closeImageModal);
-$("imgModal").addEventListener("click", e => {
-  if (e.target === $("imgModal")) closeImageModal();
-});
+$("imgModal").addEventListener("click", e => { if (e.target === $("imgModal")) closeImageModal(); });
 
 function setComposerEnabled(enabled) {
-  input.disabled = !enabled;
-  sendBtn.disabled = !enabled;
-  photoBtn.disabled = !enabled;
+  input.disabled = !enabled; sendBtn.disabled = !enabled; photoBtn.disabled = !enabled;
 }
 
 function startReply(id, name, text) {
@@ -591,46 +233,35 @@ function startReply(id, name, text) {
   replyPreview.style.display = "block";
   input.focus();
 }
-
-function cancelReplySelection() {
-  selectedReply = null;
-  replyPreview.style.display = "none";
-}
-
+function cancelReplySelection() { selectedReply = null; replyPreview.style.display = "none"; }
 cancelReply.addEventListener("click", cancelReplySelection);
 
 function scrollToMessage(id) {
   const target = $("message-" + id);
-  if (!target) {
-    statusBox.textContent = "Original message is not in the latest loaded messages.";
-    return;
-  }
+  if (!target) return;
   target.scrollIntoView({ behavior: "smooth", block: "center" });
   target.classList.add("highlight");
   setTimeout(() => target.classList.remove("highlight"), 1800);
 }
 
 async function setupPresence() {
-  const mine = ref(db, "presence/" + currentUser.uid);
-  const typingRef = ref(db, "presence/" + currentUser.uid + "/typing");
   try {
+    const mine = ref(db, "presence/" + currentUser.uid);
+    const typingRef = ref(db, "presence/" + currentUser.uid + "/typing");
     await onDisconnect(mine).set({ username, online: false, typing: false, lastChanged: serverTimestamp() });
     await onDisconnect(typingRef).set(false);
     await set(mine, { username, online: true, typing: false, lastChanged: serverTimestamp() });
 
     onValue(ref(db, "presence"), snapshot => {
-      let count = 0;
-      const people = [], typingPeople = [];
+      let count = 0; const people = [], typingPeople = [];
       onlineList.innerHTML = "";
       if (!snapshot.exists()) {
         onlineList.innerHTML = '<div class="emptyMembers">No members online</div>';
         onlineCount.textContent = "Online: 0";
-        typingStatus.textContent = "";
         return;
       }
       snapshot.forEach(child => {
-        const d = child.val();
-        if (!d || !d.username) return;
+        const d = child.val(); if (!d || !d.username) return;
         const online = d.online === true;
         people.push({ uid: child.key, name: d.username, online });
         if (online) count++;
@@ -640,79 +271,39 @@ async function setupPresence() {
       onlineCount.textContent = "🟢 Online: " + count;
       people.forEach(person => {
         const item = document.createElement("div");
-        item.className = "presenceItem" + (person.online ? " isOnline" : "");
-        const wrap = document.createElement("div");
-        wrap.className = "avatarWrap";
-        const avatar = document.createElement("div");
-        avatar.className = "avatar" + (person.uid === ADMIN_UID ? " adminAvatar" : "");
-        avatar.textContent = (person.name.trim().charAt(0) || "?").toUpperCase();
-        const dot = document.createElement("span");
-        dot.className = "presenceDot" + (person.online ? " online" : "");
-        wrap.append(avatar, dot);
-        const name = document.createElement("div");
-        name.className = "presenceName";
-        name.textContent = person.name + (person.uid === currentUser.uid ? " (You)" : "");
-        item.append(wrap, name);
+        item.className = "presenceItem";
+        item.innerHTML = `<div class="avatarWrap"><div class="avatar ${person.uid === ADMIN_UID ? "adminAvatar" : ""}">${(person.name.trim().charAt(0) || "?").toUpperCase()}</div><span class="presenceDot ${person.online ? "online" : ""}"></span></div><div class="presenceName">${person.name}</div>`;
         onlineList.appendChild(item);
       });
-      typingStatus.textContent = typingPeople.length === 1
-        ? typingPeople[0] + " is typing..."
-        : typingPeople.length > 1
-        ? typingPeople.join(", ") + " are typing..."
-        : "";
-    }, error => {
-      console.error("PRESENCE LIST ERROR", error);
-      onlineCount.textContent = "Online status unavailable";
-      onlineList.textContent = "Could not load member list";
+      typingStatus.textContent = typingPeople.length ? typingPeople.join(", ") + " is typing..." : "";
     });
-  } catch (error) {
-    console.error("PRESENCE SETUP ERROR", error);
-    onlineCount.textContent = "Online status unavailable";
-  }
+  } catch (e) { console.error("PRESENCE ERROR", e); }
 }
 
 async function updateTyping(isTyping) {
   if (!currentUser) return;
-  try {
-    await set(ref(db, "presence/" + currentUser.uid + "/typing"), isTyping);
-  } catch (error) {
-    console.warn("Typing status:", error.message);
-  }
+  try { await set(ref(db, "presence/" + currentUser.uid + "/typing"), isTyping); } catch (e) {}
 }
 
 input.addEventListener("input", () => {
   if (typingTimer) clearTimeout(typingTimer);
   if (input.value.trim()) {
     updateTyping(true);
-    typingTimer = setTimeout(() => {
-      typingTimer = null;
-      updateTyping(false);
-    }, 2000);
-  } else {
-    updateTyping(false);
-  }
+    typingTimer = setTimeout(() => updateTyping(false), 2000);
+  } else { updateTyping(false); }
 });
-
-input.addEventListener("blur", () => {
-  if (typingTimer) {
-    clearTimeout(typingTimer);
-    typingTimer = null;
-  }
-  updateTyping(false);
-});
+input.addEventListener("blur", () => { if (typingTimer) clearTimeout(typingTimer); updateTyping(false); });
 
 function listenMessages() {
-  const q = query(ref(db, "messages"), limitToLast(100));
-  onValue(q, snapshot => {
+  onValue(query(ref(db, "messages"), limitToLast(100)), snapshot => {
     messagesBox.innerHTML = "";
     if (!snapshot.exists()) {
       statusBox.textContent = "Connected. No messages yet—say Hello!";
       return;
     }
     snapshot.forEach(child => {
-      const id = child.key,
-            d = child.val() || {},
-            card = document.createElement("div");
+      const id = child.key, d = child.val() || {};
+      const card = document.createElement("div");
       card.id = "message-" + id;
       card.className = "message" + (currentUser && d.senderUid === currentUser.uid ? " mine" : "");
 
@@ -723,11 +314,7 @@ function listenMessages() {
       if (d.replyToId) {
         const quote = document.createElement("div");
         quote.className = "replyQuote";
-        const qn = document.createElement("strong");
-        qn.textContent = "↩ " + (d.replyToUsername || "Member");
-        const qt = document.createElement("span");
-        qt.textContent = d.replyToText || "";
-        quote.append(qn, qt);
+        quote.textContent = "↩ " + (d.replyToUsername || "Member") + ": " + (d.replyToText || "");
         quote.addEventListener("click", () => scrollToMessage(d.replyToId));
         card.appendChild(quote);
       }
@@ -736,43 +323,30 @@ function listenMessages() {
 
       if (d.mediaType === "photo" && d.mediaUrl) {
         const img = document.createElement("img");
-        img.className = "mediaPhoto";
-        img.src = d.mediaUrl;
-        img.alt = d.mediaName || "Shared photo";
-        img.loading = "lazy";
+        img.className = "mediaPhoto"; img.src = d.mediaUrl; img.loading = "lazy";
         img.addEventListener("click", () => openImageModal(d.mediaUrl, d.mediaName || "RTU_Photo.jpg"));
         card.appendChild(img);
         if (d.text && d.text !== "📷 Photo") {
-          const cap = document.createElement("div");
-          cap.className = "body";
-          cap.textContent = d.text;
-          card.appendChild(cap);
+          const cap = document.createElement("div"); cap.className = "body"; cap.textContent = d.text; card.appendChild(cap);
         }
       } else {
-        const body = document.createElement("div");
-        body.className = "body";
-        body.textContent = d.text || "";
-        card.appendChild(body);
+        const body = document.createElement("div"); body.className = "body"; body.textContent = d.text || ""; card.appendChild(body);
       }
 
-      const time = document.createElement("div");
-      time.className = "time";
+      const time = document.createElement("div"); time.className = "time";
       time.textContent = d.createdAt ? new Date(d.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
       card.appendChild(time);
 
-      const actions = document.createElement("div");
-      actions.className = "messageActions";
-      const reply = document.createElement("button");
-      reply.className = "replyBtn";
-      reply.textContent = "↩ Reply";
+      const actions = document.createElement("div"); actions.className = "messageActions";
+      const reply = document.createElement("button"); reply.className = "replyBtn"; reply.textContent = "↩ Reply";
       reply.addEventListener("click", () => startReply(id, d.username || "Member", d.text || "Photo"));
       actions.appendChild(reply);
 
       if (currentUser && currentUser.uid === ADMIN_UID) {
-        const del = document.createElement("button");
-        del.className = "deleteBtn";
-        del.textContent = "🗑 DELETE";
-        del.addEventListener("click", () => deleteMessage(id, d.text || "Photo"));
+        const del = document.createElement("button"); del.className = "deleteBtn"; del.textContent = "🗑 DELETE";
+        del.addEventListener("click", async () => {
+          if (confirm("Delete this message?")) await remove(ref(db, "messages/" + id));
+        });
         actions.appendChild(del);
       }
 
@@ -781,82 +355,45 @@ function listenMessages() {
     });
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }, error => {
-    console.error("MESSAGE LIST ERROR", error);
-    statusBox.textContent = "MESSAGE LIST ERROR: " + error.message;
+    statusBox.textContent = "MESSAGE LIST ERROR: " + (error.code || "") + " " + error.message;
   });
-}
-
-async function deleteMessage(id, text) {
-  if (!currentUser || currentUser.uid !== ADMIN_UID) return;
-  if (!confirm("Delete this message?\n\n" + text)) return;
-  try {
-    statusBox.textContent = "Deleting message...";
-    await remove(ref(db, "messages/" + id));
-    statusBox.textContent = "Message deleted.";
-  } catch (error) {
-    console.error(error);
-    statusBox.textContent = "DELETE ERROR: " + (error.code || "") + " " + error.message;
-  }
 }
 
 async function sendMessage() {
   if (sending || uploading || !currentUser) return;
-  const text = input.value.trim();
-  if (!text) return;
-  sending = true;
-  sendBtn.disabled = true;
+  const text = input.value.trim(); if (!text) return;
+  sending = true; sendBtn.disabled = true;
   try {
-    if (typingTimer) {
-      clearTimeout(typingTimer);
-      typingTimer = null;
-    }
+    if (typingTimer) clearTimeout(typingTimer);
     await updateTyping(false);
-    const messageRef = push(ref(db, "messages"));
     const data = { senderUid: currentUser.uid, username, text, createdAt: Date.now() };
     if (selectedReply) {
       data.replyToId = selectedReply.id;
       data.replyToUsername = selectedReply.username;
       data.replyToText = selectedReply.text;
     }
-    await set(messageRef, data);
-    input.value = "";
-    cancelReplySelection();
+    await set(push(ref(db, "messages")), data);
+    input.value = ""; cancelReplySelection();
   } catch (error) {
-    console.error(error);
     statusBox.textContent = "SEND ERROR: " + (error.code || "") + " " + error.message;
+    alert("Send Error: " + error.message);
   } finally {
-    sending = false;
-    sendBtn.disabled = false;
+    sending = false; sendBtn.disabled = false;
   }
 }
 
 photoBtn.addEventListener("click", () => photoInput.click());
-
 photoInput.addEventListener("change", async e => {
-  const file = e.target.files[0];
-  if (!file || !currentUser || uploading) return;
-  if (!file.type || !file.type.startsWith("image/")) {
-    statusBox.textContent = "Please select a valid image.";
-    return;
-  }
-  uploading = true;
-  setComposerEnabled(false);
-  statusBox.textContent = "Uploading photo...";
+  const file = e.target.files[0]; if (!file || !currentUser || uploading) return;
+  uploading = true; setComposerEnabled(false); statusBox.textContent = "Uploading photo...";
   try {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
     const out = await res.json();
     if (!out.secure_url) throw new Error(out.error?.message || "Cloudinary upload failed");
     const data = {
-      senderUid: currentUser.uid,
-      username,
-      text: "📷 Photo",
-      mediaType: "photo",
-      mediaUrl: out.secure_url,
-      mediaName: file.name || "photo.jpg",
-      createdAt: Date.now()
+      senderUid: currentUser.uid, username, text: "📷 Photo",
+      mediaType: "photo", mediaUrl: out.secure_url, mediaName: file.name || "photo.jpg", createdAt: Date.now()
     };
     if (selectedReply) {
       data.replyToId = selectedReply.id;
@@ -864,38 +401,25 @@ photoInput.addEventListener("change", async e => {
       data.replyToText = selectedReply.text;
     }
     await set(push(ref(db, "messages")), data);
-    cancelReplySelection();
-    statusBox.textContent = "Photo sent!";
+    cancelReplySelection(); statusBox.textContent = "Photo sent!";
   } catch (error) {
-    console.error(error);
     statusBox.textContent = "UPLOAD ERROR: " + error.message;
   } finally {
-    uploading = false;
-    setComposerEnabled(true);
-    photoInput.value = "";
+    uploading = false; setComposerEnabled(true); photoInput.value = "";
   }
 });
 
 sendBtn.addEventListener("click", sendMessage);
-input.addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    sendMessage();
-  }
-});
+input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendMessage(); } });
 
 async function startChat() {
   try {
     await setPersistence(auth, browserLocalPersistence);
     currentUser = auth.currentUser || (await signInAnonymously(auth)).user;
     if (currentUser.uid === ADMIN_UID) {
-      username = "RTU ADMIN";
-      memberName.textContent = "RTU ADMIN • Online";
-      statusBox.textContent = "Welcome Admin!";
-      setComposerEnabled(true);
-      setupPresence();
-      listenMessages();
-      return;
+      username = "RTU ADMIN"; memberName.textContent = "RTU ADMIN • Online";
+      statusBox.textContent = "Welcome Admin!"; setComposerEnabled(true);
+      setupPresence(); listenMessages(); return;
     }
     const snap = await get(ref(db, "members/" + currentUser.uid));
     if (!snap.exists()) {
@@ -903,3 +427,19 @@ async function startChat() {
       statusBox.textContent = "Member not approved yet. UID: " + currentUser.uid;
       return;
     }
+    const m = snap.val();
+    if (m.status !== "approved") throw new Error("Your membership is not approved.");
+    username = m.fullName || "Member";
+    memberName.textContent = username + " • Online";
+    statusBox.textContent = "Connected to RTU Discussion Room";
+    setComposerEnabled(true); setupPresence(); listenMessages();
+  } catch (error) {
+    statusBox.textContent = "CHAT ERROR: " + (error.code || "") + " " + error.message;
+    setComposerEnabled(false);
+  }
+}
+
+startChat();
+</script>
+</body>
+</html>
