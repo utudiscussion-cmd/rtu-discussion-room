@@ -331,38 +331,4 @@ $("photoInput").onchange=async e=>{
     const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{method:"POST",body:fd});
     const out=await res.json();
     if(!out.secure_url)throw new Error("Cloudinary upload failed");
-    const data={senderUid:currentUser.uid,username,text:"📷 Photo",mediaType:"photo",mediaUrl:out.secure_url,mediaName:file.name||"photo.jpg",createdAt:Date.now()};
-    if(selectedReply){data.replyToId=selectedReply.id;data.replyToUsername=selectedReply.username;data.replyToText=selectedReply.text;}
-    await set(push(ref(db,"messages")),data);
-    cancelReply();$("status").textContent="Photo sent!";
-  }catch(err){$("status").textContent="UPLOAD ERROR: "+err.message;}
-  finally{uploading=false;setComposerEnabled(true);$("photoInput").value="";}
-};
-
-$("sendBtn").onclick=sendMessage;
-$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendMessage();}});
-
-async function startChat(){
-  try{
-    await setPersistence(auth,browserLocalPersistence);
-    currentUser=auth.currentUser||(await signInAnonymously(auth)).user;
-    if(currentUser.uid===ADMIN_UID){
-      username="RTU ADMIN";$("memberName").textContent="RTU ADMIN • Online";
-      $("status").textContent="Welcome Admin!";setComposerEnabled(true);
-      setupPresence();listenMessages();return;
-    }
-    const snap=await get(ref(db,"members/"+currentUser.uid));
-    if(!snap.exists()){$("memberName").textContent="Not registered";$("status").textContent="Member not approved yet. UID: "+currentUser.uid;return;}
-    const m=snap.val();
-    if(m.status!=="approved")throw new Error("Membership not approved.");
-    username=m.fullName||"Member";
-    $("memberName").textContent=username+" • Online";
-    $("status").textContent="Connected to RTU Discussion Room";
-    setComposerEnabled(true);setupPresence();listenMessages();
-  }catch(e){$("status").textContent="CHAT ERROR: "+e.message;setComposerEnabled(false);}
-}
-
-startChat();
-</script>
-</body>
-</html>
+    const data={senderUid:currentUser.uid,username,text:"
