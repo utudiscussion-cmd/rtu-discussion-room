@@ -53,10 +53,20 @@ button{cursor:pointer;border:0}
 .msgActions{display:flex;gap:12px;margin-top:7px;font-size:11px}
 .msgActions button{background:transparent;color:#9edfd0;padding:0}
 .replyQuote{border-left:3px solid #00a884;padding:6px 8px;background:#0002;margin-bottom:7px;font-size:12px;color:#c5d4d9}
-.mediaPhoto{display:block;width:100%;max-width:280px;max-height:320px;object-fit:contain;border-radius:8px;margin:6px 0;background:#0a1115;cursor:pointer}
-.composer{padding:12px;background:#17252d;display:flex;gap:9px;border-top:1px solid #293941}
-.composer input{flex:1;min-width:0;padding:13px;border:0;border-radius:25px;background:#263740;color:white;outline:none}
-.send{background:#00a884;color:white;border-radius:50%;width:45px;height:45px;font-size:18px}
+.mediaPhoto{display:block;width:210px;max-width:100%;height:180px;object-fit:cover;border-radius:8px;margin:6px 0;background:#0a1115;cursor:pointer}
+.imgModal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:16px;gap:14px}
+.imgModal.open{display:flex}
+.imgModal img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:10px}
+.imgModalActions{display:flex;gap:12px}
+.imgModalActions a,.imgModalActions button{padding:11px 20px;border-radius:8px;border:0;font-size:14px;font-weight:bold;text-decoration:none;cursor:pointer}
+.downloadBtn{background:#00a884;color:#fff}
+.closeModalBtn{background:#293941;color:#fff}
+.composer{padding:12px;background:#17252d;display:flex;align-items:center;gap:9px;border-top:1px solid #293941}
+.composer input[type="text"], .composer input:not([type]){flex:1;min-width:0;padding:13px;border:0;border-radius:25px;background:#263740;color:white;outline:none}
+.photoBtn{background:#263d43;color:#bdf8e8;border-radius:50%;width:45px;height:45px;flex-shrink:0;font-size:21px;font-weight:bold}
+.send{background:#00a884;color:white;border-radius:50%;width:45px;height:45px;flex-shrink:0;font-size:18px}
+.photoBtn:disabled,.send:disabled{opacity:.45;cursor:not-allowed}
+#photoInput{display:none}
 .listArea{overflow:auto;padding:12px}
 .request,.memberCard{background:#17252d;padding:14px;border-radius:10px;margin-bottom:10px;border:1px solid #293941}
 .cardName{font-weight:bold;margin-bottom:7px}
@@ -84,8 +94,8 @@ button{cursor:pointer;border:0}
 .chatMessages{padding:10px}
 .msg{max-width:94%;font-size:13px}
 .composer{padding:8px;gap:6px}
-.composer input{padding:11px;font-size:13px}
-.send{width:40px;height:40px}
+.composer input[type="text"], .composer input:not([type]){padding:11px;font-size:13px}
+.photoBtn,.send{width:40px;height:40px}
 }
 </style>
 </head>
@@ -128,11 +138,13 @@ button{cursor:pointer;border:0}
 </nav>
 
 <section class="panel active" id="chatPanel">
-<div class="panelHead">Group Chat — Admin</div>
+<div class="panelHead" id="chatHead">Group Chat — Admin</div>
 <div class="chatMessages" id="messages"><div class="empty">Loading messages...</div></div>
 <div class="composer">
-<input id="messageInput" placeholder="Type a group message..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button class="send" onclick="sendMessage()">➤</button>
+<input id="messageInput" type="text" placeholder="Type a group message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<input id="photoInput" type="file" accept="image/*">
+<button class="photoBtn" id="photoBtn" type="button" title="Send photo" onclick="document.getElementById('photoInput').click()">＋</button>
+<button class="send" id="sendBtn" type="button" onclick="sendMessage()">➤</button>
 </div>
 </section>
 
@@ -149,6 +161,14 @@ button{cursor:pointer;border:0}
 </div>
 </div>
 
+<div class="imgModal" id="imgModal">
+<img id="modalImg" src="" alt="Preview">
+<div class="imgModalActions">
+<a id="modalDownload" class="downloadBtn" href="" download target="_blank" rel="noopener">⬇ Download</a>
+<button id="modalClose" class="closeModalBtn" type="button" onclick="closeImageModal()">✕ Close</button>
+</div>
+</div>
+
 <script type="module">
 import {auth,db} from "./firebase-config.js";
 import {
@@ -159,6 +179,8 @@ ref,get,set,update,remove,push,onValue,query,limitToLast
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
+const CLOUDINARY_CLOUD_NAME = "ahowboir";
+const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
 
 let currentAdmin=null;
 let membersData={};
@@ -167,8 +189,26 @@ let requestsData={};
 let messagesData={};
 let replyData=null;
 let listenersStarted=false;
+let uploading=false;
 
 const $=id=>document.getElementById(id);
+
+window.openImageModal=function(url,name){
+$("modalImg").src=url;
+const dlUrl=url.includes("/upload/")?url.replace("/upload/","/upload/fl_attachment/"):url;
+$("modalDownload").href=dlUrl;
+$("modalDownload").setAttribute("download",name||"RTU_Photo.jpg");
+$("imgModal").classList.add("open");
+};
+
+window.closeImageModal=function(){
+$("imgModal").classList.remove("open");
+$("modalImg").src="";
+};
+
+$("imgModal").addEventListener("click",e=>{
+if(e.target===$("imgModal"))window.closeImageModal();
+});
 
 function uidMatches(loginUID){
 return String(loginUID).trim() === ADMIN_UID;
@@ -362,8 +402,6 @@ status:"approved",
 createdAt:Date.now()
 });
 
-// Important: Do not write memberID inside joinRequests.
-// Current Firebase Rules allow only fullName, status and createdAt there.
 await update(ref(db,"joinRequests/"+uid),{
 status:"approved"
 });
@@ -433,7 +471,7 @@ const mine=m.senderUid===ADMIN_UID;
 const date=m.createdAt?new Date(m.createdAt).toLocaleString():"";
 const quote=m.replyToId?`<div class="replyQuote">${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>`:"";
 const photo=m.mediaType==="photo"&&m.mediaUrl
-?`<img class="mediaPhoto" src="${safe(m.mediaUrl)}" alt="${safe(m.mediaName||"Photo")}" loading="lazy" onclick="window.open('${safe(m.mediaUrl)}','_blank','noopener')">`
+?`<img class="mediaPhoto" src="${safe(m.mediaUrl)}" alt="${safe(m.mediaName||"Photo")}" loading="lazy" onclick="openImageModal('${safe(m.mediaUrl)}','${safe(m.mediaName||"RTU_Photo.jpg")}')">`
 :"";
 const text=(m.mediaType==="photo"&&m.mediaUrl&&m.text==="📷 Photo")
 ?""
@@ -460,16 +498,125 @@ if(!m)return;
 replyData={
 id:id,
 username:m.username||"Member",
-text:m.text||""
+text:m.text||"Photo"
 };
 $("messageInput").placeholder="Replying to "+replyData.username+"...";
 $("messageInput").focus();
 };
 
+function setComposerEnabled(enabled){
+$("messageInput").disabled=!enabled;
+$("sendBtn").disabled=!enabled;
+$("photoBtn").disabled=!enabled;
+}
+
+async function compressImageTo500KB(file,maxBytes=500*1024){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.readAsDataURL(file);
+reader.onload=event=>{
+const img=new Image();
+img.src=event.target.result;
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+let width=img.width;
+let height=img.height;
+const maxDim=1600;
+if(width>maxDim||height>maxDim){
+if(width>height){
+height=Math.round((height*maxDim)/width);
+width=maxDim;
+}else{
+width=Math.round((width*maxDim)/height);
+height=maxDim;
+}
+}
+canvas.width=width;
+canvas.height=height;
+canvas.getContext("2d").drawImage(img,0,0,width,height);
+
+let quality=0.9;
+const tryCompress=()=>{
+canvas.toBlob(blob=>{
+if(!blob)return reject(new Error("Compression failed."));
+if(blob.size<=maxBytes||quality<=0.25){
+resolve(new File([blob],(file.name||"photo").replace(/\.[^/.]+$/,"")+".jpg",{type:"image/jpeg"}));
+}else{
+quality-=0.1;
+tryCompress();
+}
+},"image/jpeg",quality);
+};
+tryCompress();
+};
+img.onerror=()=>reject(new Error("Image load failed."));
+};
+reader.onerror=()=>reject(new Error("File read failed."));
+});
+}
+
+async function uploadPhoto(file){
+if(!currentAdmin||uploading||!file)return;
+if(!file.type||!file.type.startsWith("image/")){
+alert("Please select an image.");
+return;
+}
+uploading=true;
+setComposerEnabled(false);
+$("chatHead").textContent="Compressing photo...";
+try{
+const compressedFile=await compressImageTo500KB(file);
+$("chatHead").textContent="Uploading photo...";
+const form=new FormData();
+form.append("file",compressedFile);
+form.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+
+const response=await fetch(
+`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+{method:"POST",body:form}
+);
+const result=await response.json().catch(()=>({}));
+if(!response.ok||!result.secure_url){
+throw new Error((result.error&&result.error.message)||`Upload failed (HTTP ${response.status})`);
+}
+
+const newRef=push(ref(db,"messages"));
+const message={
+senderUid:currentAdmin.uid,
+username:"RTU ADMIN",
+text:"📷 Photo",
+mediaType:"photo",
+mediaUrl:result.secure_url,
+mediaName:compressedFile.name||"RTU_Photo.jpg",
+createdAt:Date.now()
+};
+if(replyData){
+message.replyToId=replyData.id;
+message.replyToUsername=replyData.username;
+message.replyToText=replyData.text;
+}
+await set(newRef,message);
+$("messageInput").placeholder="Type a group message...";
+replyData=null;
+}catch(error){
+alert("Photo send failed: "+error.message);
+}finally{
+uploading=false;
+setComposerEnabled(true);
+$("chatHead").textContent="Group Chat — Admin";
+$("photoInput").value="";
+}
+}
+
+$("photoInput").addEventListener("change",()=>{
+const file=$("photoInput").files&&$("photoInput").files[0];
+if(file)uploadPhoto(file);
+});
+
 window.sendMessage=async function(){
 const input=$("messageInput");
 const text=input.value.trim();
-if(!text||!currentAdmin)return;
+if(!text||!currentAdmin||uploading)return;
 
 try{
 const newRef=push(ref(db,"messages"));
