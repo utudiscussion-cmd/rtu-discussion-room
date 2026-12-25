@@ -3,76 +3,483 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1120">
+<meta name="theme-color" content="#080d12">
 <title>RTU DISCUSSION ROOM</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#0b1120;--panel:#131c31;--accent:#3b82f6;--green:#22c55e;--muted:#94a3b8;--border:#253456}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:var(--bg);color:#f1f5f9}
-.app{width:100%;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-.toast-wrap{position:fixed;top:10px;left:12px;right:12px;z-index:10000;pointer-events:none;display:flex;flex-direction:column;gap:8px}
-.toast{pointer-events:auto;background:#131c31;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center}
-.toast-body{flex:1;min-width:0}
-.toast-title{font-size:11px;font-weight:bold;color:#93c5fd;text-transform:uppercase}
-.toast-text{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.toast-close{background:none;border:0;color:#94a3b8;font-size:18px;cursor:pointer}
-.header{min-height:68px;flex-shrink:0;display:flex;align-items:center;gap:11px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border)}
-.logo{width:42px;height:42px;flex-shrink:0;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
-.brand{min-width:0;flex:1}
-.brand h1{margin:0;font-size:15px;font-weight:800}
-.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.headerStatus{display:flex;align-items:center;gap:6px;color:var(--green);font-size:11px;font-weight:bold}
-.liveDot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
-.membersPanel{flex-shrink:0;background:#0f172a;border-bottom:1px solid var(--border);padding:8px 12px}
-.membersHeading{display:flex;justify-content:space-between;margin-bottom:7px;font-size:11px}
-#onlineCount{color:var(--green);font-weight:bold}
-#onlineList{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;min-height:52px}
-#onlineList::-webkit-scrollbar{display:none}
-.presenceItem{flex:0 0 54px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.avatarWrap{width:34px;height:34px;position:relative}
-.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1e3a8a;border:1px solid #3b82f6;font-size:12px;font-weight:bold;color:#fff}
-.avatar.adminAvatar{background:#92400e;border-color:#f59e0b;color:#fef3c7}
-.presenceDot{position:absolute;width:10px;height:10px;right:-1px;bottom:0;border:2px solid #0f172a;border-radius:50%;background:#64748b}
-.presenceDot.online{background:var(--green)}
-.presenceName{width:54px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;font-size:9px}
-#status{flex-shrink:0;padding:5px 12px 2px;text-align:center;color:var(--muted);font-size:10px}
-#typingStatus{flex-shrink:0;min-height:18px;padding:0 14px 3px;color:var(--green);font-size:11px;font-style:italic}
-#messages{flex:1;min-height:0;overflow-y:auto;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
-.message{width:fit-content;max-width:85%;min-width:90px;padding:9px 11px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:#f1f5f9;overflow-wrap:anywhere;display:block}
-.message.mine{margin-left:auto;background:#172a4f;border-color:#3b82f688;color:#f1f5f9}
-.message.highlight{outline:2px solid var(--accent)}
-.sender{color:#93c5fd;font-size:10.5px;font-weight:bold;margin-bottom:4px}
-.message.mine .sender{color:#bfdbfe}
-.body{font-size:14px;line-height:1.45;white-space:pre-wrap;color:#f1f5f9}
-.time{color:var(--muted);font-size:9.5px;text-align:right;margin-top:5px}
-.replyQuote{background:rgba(0,0,0,.25);border-left:3px solid var(--accent);padding:5px 8px;margin-bottom:6px;border-radius:4px;cursor:pointer;font-size:11px;color:#cbd5e1}
-.messageActions{display:flex;gap:8px;margin-top:5px}
-.replyBtn{border:0;background:transparent;color:#93c5fd;font-size:10.5px;cursor:pointer;padding:0}
-.deleteBtn{border:0;background:#dc2626;color:#fff;border-radius:4px;padding:3px 7px;font-size:9.5px;font-weight:bold;cursor:pointer}
-.mediaPhoto{display:block;width:100%;max-width:260px;max-height:300px;object-fit:cover;border-radius:8px;margin-top:5px;border:1px solid var(--border);cursor:pointer}
-.imgModal{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:16px;gap:14px}
-.imgModal.open{display:flex}
-.imgModal img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:10px}
-.imgModalActions{display:flex;gap:12px}
-.imgModalActions a,.imgModalActions button{padding:11px 20px;border-radius:8px;border:0;font-size:14px;font-weight:bold;text-decoration:none;cursor:pointer}
-.downloadBtn{background:var(--accent);color:#fff}
-.closeModalBtn{background:#1e293b;color:#fff}
-.replyPreview{display:none;position:relative;flex-shrink:0;padding:8px 40px 8px 12px;background:#131c31;border-top:1px solid var(--border);border-left:3px solid var(--accent)}
-.replyPreview strong{display:block;color:#93c5fd;font-size:11px}
-.replyPreview span{display:block;color:#cbd5e1;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#cancelReply{position:absolute;right:12px;top:6px;border:0;background:transparent;color:#cbd5e1;font-size:20px;cursor:pointer}
-.footer{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:9px 10px;background:var(--panel);border-top:1px solid var(--border)}
-#messageInput{flex:1;min-width:0;height:44px;border:1px solid var(--border);outline:none;background:var(--bg);color:white;padding:0 14px;border-radius:25px;font-size:14px}
-#sendBtn,#photoBtn{width:44px;height:44px;flex-shrink:0;border:0;border-radius:50%;font-size:19px;font-weight:bold;cursor:pointer}
-#sendBtn{background:var(--accent);color:#fff}
-#photoBtn{background:#1e2c4a;color:#93c5fd}
-#sendBtn:disabled,#photoBtn:disabled{opacity:.45;cursor:not-allowed}
-#photoInput{display:none}
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :root {
+    --bg: #080d12;
+    --panel: #101a20;
+    --green: #00d6a0;
+    --muted: #91a3a9;
+    --border: rgba(255, 255, 255, 0.08);
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: #f2f7f6;
+  }
+  .app {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .header {
+    min-height: 74px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #14252b, #0d171d);
+    border-bottom: 1px solid var(--border);
+    z-index: 2;
+  }
+  .logo {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--green);
+    box-shadow: 0 4px 14px #00d6a033;
+  }
+  .brand {
+    min-width: 0;
+    flex: 1;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.3;
+  }
+  .brand small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+  }
+  .headerStatus {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .liveDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px #00d6a0;
+  }
+  .membersPanel {
+    flex-shrink: 0;
+    background: #0e181e;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 13px 10px;
+  }
+  .membersHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .membersHeading strong {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #dce8e6;
+    text-transform: uppercase;
+  }
+  #onlineCount {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: bold;
+  }
+  #onlineList {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    min-height: 55px;
+    padding: 1px 0 3px;
+  }
+  #onlineList::-webkit-scrollbar {
+    display: none;
+  }
+  .presenceItem {
+    flex: 0 0 55px;
+    width: 55px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+  }
+  .avatarWrap {
+    width: 36px;
+    height: 36px;
+    position: relative;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #d9fff4;
+    background: linear-gradient(145deg, #245b52, #15372f);
+    border: 1px solid #39796a;
+    font-size: 13px;
+    font-weight: bold;
+    overflow: hidden;
+  }
+  .avatar.adminAvatar {
+    color: #fff1c7;
+    background: linear-gradient(145deg, #94732e, #59451b);
+    border-color: #c49c43;
+  }
+  .presenceDot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    right: -1px;
+    bottom: 0;
+    border: 2px solid #0e181e;
+    border-radius: 50%;
+    background: #748188;
+  }
+  .presenceDot.online {
+    background: var(--green);
+    box-shadow: 0 0 7px #00d6a0;
+  }
+  .presenceName {
+    width: 55px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #bdcbca;
+    font-size: 9px;
+  }
+  .presenceItem.isOnline .presenceName {
+    color: #e6f5f0;
+  }
+  .emptyMembers {
+    color: var(--muted);
+    font-size: 11px;
+    padding: 10px 0;
+  }
+  #status {
+    flex-shrink: 0;
+    min-height: 24px;
+    padding: 6px 12px 2px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+    background: var(--bg);
+  }
+  #typingStatus {
+    flex-shrink: 0;
+    min-height: 18px;
+    padding: 2px 15px 4px;
+    color: var(--green);
+    font-size: 11px;
+    font-style: italic;
+    background: var(--bg);
+  }
+  #messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 13px 18px;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(49, 87, 81, 0.22) 0.7px, transparent 0.7px);
+    background-size: 20px 20px;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #messages::-webkit-scrollbar {
+    width: 4px;
+  }
+  #messages::-webkit-scrollbar-thumb {
+    background: #29423e;
+    border-radius: 10px;
+  }
+  .message {
+    width: fit-content;
+    max-width: 84%;
+    min-width: 90px;
+    padding: 9px 10px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 4px 14px 14px 14px;
+    background: #17252c;
+    color: #f1f6f5;
+    box-shadow: 0 3px 10px #0002;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 15px;
+    align-self: flex-start;
+  }
+  .message.mine {
+    align-self: flex-end;
+    background: linear-gradient(145deg, #075b49, #064638);
+    border-radius: 14px 4px 14px 14px;
+    color: #f1f6f5;
+  }
+  .message.highlight {
+    outline: 2px solid var(--green);
+    box-shadow: 0 0 15px #00d6a044;
+  }
+  .sender {
+    color: #5ec9ed;
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+  .message.mine .sender {
+    color: #a5efdb;
+  }
+  .body {
+    color: #f1f6f5;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .time {
+    color: #a7b9b7;
+    font-size: 9px;
+    text-align: right;
+    margin-top: 6px;
+  }
+  .replyQuote {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.22);
+    border-left: 3px solid #53bdeb;
+    padding: 7px 8px;
+    margin-bottom: 7px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .message.mine .replyQuote {
+    border-left-color: var(--green);
+  }
+  .replyQuote strong {
+    display: block;
+    color: #69c9ed;
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .message.mine .replyQuote strong {
+    color: #6cf0c5;
+  }
+  .replyQuote span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: #d1ddda;
+    font-size: 11px;
+    line-height: 15px;
+    white-space: normal;
+  }
+  .messageActions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 5px;
+  }
+  .replyBtn {
+    border: 0;
+    background: transparent;
+    color: #a8c3bd;
+    padding: 3px 2px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .deleteBtn {
+    border: 1px solid #b93838;
+    background: #7f2525;
+    color: white;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-size: 9px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .mediaPhoto {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 9px;
+    margin-top: 5px;
+    background: #0a1115;
+    cursor: pointer;
+  }
+  .imgModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+    gap: 14px;
+  }
+  .imgModal.open {
+    display: flex;
+  }
+  .imgModal img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+  .imgModalActions {
+    display: flex;
+    gap: 12px;
+  }
+  .imgModalActions a, .imgModalActions button {
+    padding: 11px 20px;
+    border-radius: 8px;
+    border: 0;
+    font-size: 14px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .downloadBtn {
+    background: #00a884;
+    color: #fff;
+  }
+  .closeModalBtn {
+    background: #293941;
+    color: #fff;
+  }
+  .replyPreview {
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+    min-height: 52px;
+    padding: 8px 45px 8px 13px;
+    background: #14242a;
+    border-top: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+  }
+  .replyPreview strong {
+    display: block;
+    color: var(--green);
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+  .replyPreview span {
+    display: block;
+    color: #c4d1ce;
+    font-size: 11px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #cancelReply {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    border: 0;
+    background: transparent;
+    color: #c1cecb;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .footer {
+    flex-shrink: 0;
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #101b21;
+    border-top: 1px solid var(--border);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #messageInput {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: 1px solid #2a3d43;
+    outline: none;
+    background: #1b2a31;
+    color: white;
+    padding: 0 15px;
+    border-radius: 25px;
+    font-size: 14px;
+  }
+  #messageInput:focus {
+    border-color: #008f70;
+    box-shadow: 0 0 0 2px #00d6a018;
+  }
+  #messageInput::placeholder {
+    color: #8da09f;
+  }
+  #sendBtn, #photoBtn {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #06251d;
+    background: linear-gradient(145deg, #35edbd, #00a77e);
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #photoBtn {
+    background: #263d43;
+    color: #bdf8e8;
+    font-size: 21px;
+  }
+  #sendBtn:disabled, #photoBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #photoInput {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .message {
+      max-width: 70%;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="toast-wrap" id="toastWrap"></div>
-
 <div class="app">
   <header class="header">
     <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="logo" alt="RTU">
@@ -80,12 +487,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:
       <h1>RTU DISCUSSION ROOM</h1>
       <small id="memberName">Connecting...</small>
     </div>
-    <div class="headerStatus"><span class="liveDot"></span>LIVE</div>
+    <div class="headerStatus">
+      <span class="liveDot"></span>LIVE
+    </div>
   </header>
 
   <section class="membersPanel">
-    <div class="membersHeading"><strong>Members</strong><span id="onlineCount">Online: --</span></div>
-    <div id="onlineList"></div>
+    <div class="membersHeading">
+      <strong>Members</strong>
+      <span id="onlineCount">Online: --</span>
+    </div>
+    <div id="onlineList">
+      <div class="emptyMembers">Loading members...</div>
+    </div>
   </section>
 
   <div id="status">Connecting to Firebase...</div>
@@ -124,211 +538,368 @@ const CLOUDINARY_CLOUD_NAME = "ahowboir";
 const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
 
 const $ = id => document.getElementById(id);
-let currentUser=null, username="", sending=false, uploading=false, typingTimer=null, selectedReply=null;
-let initialLoaded=false, lastMsgKey="";
+const messagesBox = $("messages"),
+      statusBox = $("status"),
+      input = $("messageInput"),
+      sendBtn = $("sendBtn"),
+      photoBtn = $("photoBtn"),
+      photoInput = $("photoInput"),
+      memberName = $("memberName"),
+      onlineCount = $("onlineCount"),
+      onlineList = $("onlineList"),
+      typingStatus = $("typingStatus"),
+      replyPreview = $("replyPreview"),
+      replyPreviewName = $("replyPreviewName"),
+      replyPreviewText = $("replyPreviewText"),
+      cancelReply = $("cancelReply");
 
-function showToast(title,text){
-  try{
-    const d=document.createElement("div");
-    d.className="toast";
-    d.innerHTML=`<div style="font-size:18px">🔔</div><div class="toast-body"><div class="toast-title">${title}</div><div class="toast-text">${text}</div></div><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
-    $("toastWrap").prepend(d);
-    setTimeout(()=>d.remove(),4000);
-    if(navigator.vibrate)navigator.vibrate([120,60,120]);
-    const c=new (window.AudioContext||window.webkitAudioContext)();
-    const o=c.createOscillator(),g=c.createGain();
-    o.frequency.value=660;g.gain.value=0.07;
-    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.15);
-  }catch(e){}
-}
+let currentUser = null,
+    username = "",
+    sending = false,
+    uploading = false,
+    typingTimer = null,
+    selectedReply = null;
 
-function openImg(url,name){
-  $("modalImg").src=url;
-  $("modalDownload").href=url.includes("/upload/")?url.replace("/upload/","/upload/fl_attachment/"):url;
-  $("modalDownload").setAttribute("download",name||"RTU_Photo.jpg");
+function openImageModal(url, name) {
+  $("modalImg").src = url;
+  const dlUrl = url.includes("/upload/") ? url.replace("/upload/", "/upload/fl_attachment/") : url;
+  $("modalDownload").href = dlUrl;
+  $("modalDownload").setAttribute("download", name || "RTU_Photo.jpg");
   $("imgModal").classList.add("open");
 }
-$("modalClose").onclick=()=>{$("imgModal").classList.remove("open");$("modalImg").src="";};
-$("imgModal").onclick=e=>{if(e.target===$("imgModal"))$("modalClose").click();};
 
-function setComposerEnabled(ok){
-  $("messageInput").disabled=!ok;
-  $("sendBtn").disabled=!ok;
-  $("photoBtn").disabled=!ok;
+function closeImageModal() {
+  $("imgModal").classList.remove("open");
+  $("modalImg").src = "";
 }
 
-function startReply(id,name,text){
-  selectedReply={id,username:name,text};
-  $("replyPreviewName").textContent="Replying to "+name;
-  $("replyPreviewText").textContent=text;
-  $("replyPreview").style.display="block";
-  $("messageInput").focus();
-}
-function cancelReply(){selectedReply=null;$("replyPreview").style.display="none";}
-$("cancelReply").onclick=cancelReply;
-
-function scrollToMsg(id){
-  const t=$("message-"+id);if(!t)return;
-  t.scrollIntoView({behavior:"smooth",block:"center"});
-  t.classList.add("highlight");setTimeout(()=>t.classList.remove("highlight"),1800);
-}
-
-async function setupPresence(){
-  try{
-    const mine=ref(db,"presence/"+currentUser.uid);
-    const tRef=ref(db,"presence/"+currentUser.uid+"/typing");
-    await onDisconnect(mine).set({username,online:false,typing:false,lastChanged:serverTimestamp()});
-    await onDisconnect(tRef).set(false);
-    await set(mine,{username,online:true,typing:false,lastChanged:serverTimestamp()});
-    onValue(ref(db,"presence"),snap=>{
-      let count=0;const people=[],typing=[];
-      $("onlineList").innerHTML="";
-      snap.forEach(c=>{
-        const d=c.val();if(!d||!d.username)return;
-        const on=d.online===true;
-        people.push({uid:c.key,name:d.username,online:on});
-        if(on)count++;
-        if(on&&d.typing===true&&c.key!==currentUser.uid)typing.push(d.username);
-      });
-      people.sort((a,b)=>Number(b.online)-Number(a.online));
-      $("onlineCount").textContent="🟢 Online: "+count;
-      people.forEach(p=>{
-        const item=document.createElement("div");item.className="presenceItem";
-        item.innerHTML=`<div class="avatarWrap"><div class="avatar ${p.uid===ADMIN_UID?'adminAvatar':''}">${(p.name[0]||"?").toUpperCase()}</div><span class="presenceDot ${p.online?'online':''}"></span></div><div class="presenceName">${p.name}</div>`;
-        $("onlineList").appendChild(item);
-      });
-      $("typingStatus").textContent=typing.length?typing.join(", ")+" is typing...":"";
-    });
-  }catch(e){}
-}
-
-async function updateTyping(val){if(currentUser)try{await set(ref(db,"presence/"+currentUser.uid+"/typing"),val);}catch(e){}}
-$("messageInput").addEventListener("input",()=>{
-  if(typingTimer)clearTimeout(typingTimer);
-  if($("messageInput").value.trim()){updateTyping(true);typingTimer=setTimeout(()=>updateTyping(false),2000);}
-  else updateTyping(false);
+$("modalClose").addEventListener("click", closeImageModal);
+$("imgModal").addEventListener("click", e => {
+  if (e.target === $("imgModal")) closeImageModal();
 });
-$("messageInput").addEventListener("blur",()=>{if(typingTimer)clearTimeout(typingTimer);updateTyping(false);});
 
-function listenMessages(){
-  onValue(query(ref(db,"messages"),limitToLast(100)),snap=>{
-    const box=$("messages");
-    box.innerHTML="";
-    if(!snap.exists()){$("status").textContent="No messages yet. Say Hello!";return;}
+function setComposerEnabled(enabled) {
+  input.disabled = !enabled;
+  sendBtn.disabled = !enabled;
+  photoBtn.disabled = !enabled;
+}
 
-    const list=[];
-    snap.forEach(c=>list.push([c.key,c.val()||{}]));
+function startReply(id, name, text) {
+  selectedReply = { id, username: name, text };
+  replyPreviewName.textContent = "Replying to " + name;
+  replyPreviewText.textContent = text;
+  replyPreview.style.display = "block";
+  input.focus();
+}
 
-    if(list.length>0){
-      const [nKey,nVal]=list[list.length-1];
-      if(initialLoaded && nKey!==lastMsgKey && nVal.senderUid!==currentUser.uid){
-        try{
-          showToast(nVal.senderUid===ADMIN_UID?"New Admin Message":"New Member Message",`${nVal.username||"Member"}: ${nVal.text||"Sent a photo"}`);
-        }catch(e){}
+function cancelReplySelection() {
+  selectedReply = null;
+  replyPreview.style.display = "none";
+}
+
+cancelReply.addEventListener("click", cancelReplySelection);
+
+function scrollToMessage(id) {
+  const target = $("message-" + id);
+  if (!target) {
+    statusBox.textContent = "Original message is not in the latest loaded messages.";
+    return;
+  }
+  target.scrollIntoView({ behavior: "smooth", block: "center" });
+  target.classList.add("highlight");
+  setTimeout(() => target.classList.remove("highlight"), 1800);
+}
+
+async function setupPresence() {
+  const mine = ref(db, "presence/" + currentUser.uid);
+  const typingRef = ref(db, "presence/" + currentUser.uid + "/typing");
+  try {
+    await onDisconnect(mine).set({ username, online: false, typing: false, lastChanged: serverTimestamp() });
+    await onDisconnect(typingRef).set(false);
+    await set(mine, { username, online: true, typing: false, lastChanged: serverTimestamp() });
+
+    onValue(ref(db, "presence"), snapshot => {
+      let count = 0;
+      const people = [], typingPeople = [];
+      onlineList.innerHTML = "";
+      if (!snapshot.exists()) {
+        onlineList.innerHTML = '<div class="emptyMembers">No members online</div>';
+        onlineCount.textContent = "Online: 0";
+        typingStatus.textContent = "";
+        return;
       }
-      lastMsgKey=nKey;
+      snapshot.forEach(child => {
+        const d = child.val();
+        if (!d || !d.username) return;
+        const online = d.online === true;
+        people.push({ uid: child.key, name: d.username, online });
+        if (online) count++;
+        if (online && d.typing === true && child.key !== currentUser.uid) typingPeople.push(d.username);
+      });
+      people.sort((a, b) => Number(b.online) - Number(a.online));
+      onlineCount.textContent = "🟢 Online: " + count;
+      people.forEach(person => {
+        const item = document.createElement("div");
+        item.className = "presenceItem" + (person.online ? " isOnline" : "");
+        const wrap = document.createElement("div");
+        wrap.className = "avatarWrap";
+        const avatar = document.createElement("div");
+        avatar.className = "avatar" + (person.uid === ADMIN_UID ? " adminAvatar" : "");
+        avatar.textContent = (person.name.trim().charAt(0) || "?").toUpperCase();
+        const dot = document.createElement("span");
+        dot.className = "presenceDot" + (person.online ? " online" : "");
+        wrap.append(avatar, dot);
+        const name = document.createElement("div");
+        name.className = "presenceName";
+        name.textContent = person.name + (person.uid === currentUser.uid ? " (You)" : "");
+        item.append(wrap, name);
+        onlineList.appendChild(item);
+      });
+      typingStatus.textContent = typingPeople.length === 1
+        ? typingPeople[0] + " is typing..."
+        : typingPeople.length > 1
+        ? typingPeople.join(", ") + " are typing..."
+        : "";
+    }, error => {
+      console.error("PRESENCE LIST ERROR", error);
+      onlineCount.textContent = "Online status unavailable";
+      onlineList.textContent = "Could not load member list";
+    });
+  } catch (error) {
+    console.error("PRESENCE SETUP ERROR", error);
+    onlineCount.textContent = "Online status unavailable";
+  }
+}
+
+async function updateTyping(isTyping) {
+  if (!currentUser) return;
+  try {
+    await set(ref(db, "presence/" + currentUser.uid + "/typing"), isTyping);
+  } catch (error) {
+    console.warn("Typing status:", error.message);
+  }
+}
+
+input.addEventListener("input", () => {
+  if (typingTimer) clearTimeout(typingTimer);
+  if (input.value.trim()) {
+    updateTyping(true);
+    typingTimer = setTimeout(() => {
+      typingTimer = null;
+      updateTyping(false);
+    }, 2000);
+  } else {
+    updateTyping(false);
+  }
+});
+
+input.addEventListener("blur", () => {
+  if (typingTimer) {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+  }
+  updateTyping(false);
+});
+
+function listenMessages() {
+  const q = query(ref(db, "messages"), limitToLast(100));
+  onValue(q, snapshot => {
+    messagesBox.innerHTML = "";
+    if (!snapshot.exists()) {
+      statusBox.textContent = "Connected. No messages yet—say Hello!";
+      return;
     }
-    initialLoaded=true;
+    snapshot.forEach(child => {
+      const id = child.key,
+            d = child.val() || {},
+            card = document.createElement("div");
+      card.id = "message-" + id;
+      card.className = "message" + (currentUser && d.senderUid === currentUser.uid ? " mine" : "");
 
-    list.forEach(([id,d])=>{
-      const card=document.createElement("div");
-      card.id="message-"+id;
-      const isMine = currentUser && d.senderUid === currentUser.uid;
-      card.className="message"+(isMine?" mine":"");
+      const sender = document.createElement("div");
+      sender.className = "sender";
+      sender.textContent = d.username || "Member";
 
-      const sender=document.createElement("div");
-      sender.className="sender";
-      sender.textContent=d.username||"Member";
-
-      if(d.replyToId){
-        const q=document.createElement("div");
-        q.className="replyQuote";
-        q.textContent="↩ "+(d.replyToUsername||"Member")+": "+(d.replyToText||"");
-        q.onclick=()=>scrollToMsg(d.replyToId);
-        card.appendChild(q);
+      if (d.replyToId) {
+        const quote = document.createElement("div");
+        quote.className = "replyQuote";
+        const qn = document.createElement("strong");
+        qn.textContent = "↩ " + (d.replyToUsername || "Member");
+        const qt = document.createElement("span");
+        qt.textContent = d.replyToText || "";
+        quote.append(qn, qt);
+        quote.addEventListener("click", () => scrollToMessage(d.replyToId));
+        card.appendChild(quote);
       }
 
       card.appendChild(sender);
 
-      if(d.mediaType==="photo"&&d.mediaUrl){
-        const img=document.createElement("img");
-        img.className="mediaPhoto";
-        img.src=d.mediaUrl;
-        img.loading="lazy";
-        img.onclick=()=>openImg(d.mediaUrl,d.mediaName||"RTU_Photo.jpg");
+      if (d.mediaType === "photo" && d.mediaUrl) {
+        const img = document.createElement("img");
+        img.className = "mediaPhoto";
+        img.src = d.mediaUrl;
+        img.alt = d.mediaName || "Shared photo";
+        img.loading = "lazy";
+        img.addEventListener("click", () => openImageModal(d.mediaUrl, d.mediaName || "RTU_Photo.jpg"));
         card.appendChild(img);
-        if(d.text&&d.text!=="📷 Photo"){
-          const cap=document.createElement("div");
-          cap.className="body";
-          cap.textContent=d.text;
+        if (d.text && d.text !== "📷 Photo") {
+          const cap = document.createElement("div");
+          cap.className = "body";
+          cap.textContent = d.text;
           card.appendChild(cap);
         }
-      }else{
-        const b=document.createElement("div");
-        b.className="body";
-        b.textContent=d.text||"";
-        card.appendChild(b);
+      } else {
+        const body = document.createElement("div");
+        body.className = "body";
+        body.textContent = d.text || "";
+        card.appendChild(body);
       }
 
-      const t=document.createElement("div");
-      t.className="time";
-      t.textContent=d.createdAt?new Date(d.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-      card.appendChild(t);
+      const time = document.createElement("div");
+      time.className = "time";
+      time.textContent = d.createdAt ? new Date(d.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      card.appendChild(time);
 
-      const act=document.createElement("div");
-      act.className="messageActions";
-      const r=document.createElement("button");
-      r.className="replyBtn";
-      r.textContent="↩ Reply";
-      r.onclick=()=>startReply(id,d.username||"Member",d.text||"Photo");
-      act.appendChild(r);
+      const actions = document.createElement("div");
+      actions.className = "messageActions";
+      const reply = document.createElement("button");
+      reply.className = "replyBtn";
+      reply.textContent = "↩ Reply";
+      reply.addEventListener("click", () => startReply(id, d.username || "Member", d.text || "Photo"));
+      actions.appendChild(reply);
 
-      if(currentUser && currentUser.uid===ADMIN_UID){
-        const del=document.createElement("button");
-        del.className="deleteBtn";
-        del.textContent="🗑 Delete";
-        del.onclick=async()=>{if(confirm("Delete message?"))await remove(ref(db,"messages/"+id));};
-        act.appendChild(del);
+      if (currentUser && currentUser.uid === ADMIN_UID) {
+        const del = document.createElement("button");
+        del.className = "deleteBtn";
+        del.textContent = "🗑 DELETE";
+        del.addEventListener("click", () => deleteMessage(id, d.text || "Photo"));
+        actions.appendChild(del);
       }
 
-      card.appendChild(act);
-      box.appendChild(card);
+      card.appendChild(actions);
+      messagesBox.appendChild(card);
     });
-
-    box.scrollTop=box.scrollHeight;
-    $("status").textContent="Connected to RTU Discussion Room";
-  },err=>{
-    $("status").textContent="MSG ERROR: "+(err.code||"")+" "+err.message;
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  }, error => {
+    console.error("MESSAGE LIST ERROR", error);
+    statusBox.textContent = "MESSAGE LIST ERROR: " + error.message;
   });
 }
 
-async function sendMessage(){
-  if(sending||uploading||!currentUser)return;
-  const text=$("messageInput").value.trim();if(!text)return;
-  sending=true;setComposerEnabled(false);
-  try{
-    if(typingTimer)clearTimeout(typingTimer);
-    await updateTyping(false);
-    const data={senderUid:currentUser.uid,username,text,createdAt:Date.now()};
-    if(selectedReply){data.replyToId=selectedReply.id;data.replyToUsername=selectedReply.username;data.replyToText=selectedReply.text;}
-    await set(push(ref(db,"messages")),data);
-    $("messageInput").value="";
-    cancelReply();
-  }catch(e){
-    $("status").textContent="SEND ERROR: "+(e.code||"")+" "+e.message;
-    alert("Send Error: "+e.message);
-  }finally{
-    sending=false;setComposerEnabled(true);
+async function deleteMessage(id, text) {
+  if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+  if (!confirm("Delete this message?\n\n" + text)) return;
+  try {
+    statusBox.textContent = "Deleting message...";
+    await remove(ref(db, "messages/" + id));
+    statusBox.textContent = "Message deleted.";
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent = "DELETE ERROR: " + (error.code || "") + " " + error.message;
   }
 }
 
-$("photoBtn").onclick=()=>$("photoInput").click();
-$("photoInput").onchange=async e=>{
-  const file=e.target.files[0];if(!file||!currentUser||uploading)return;
-  uploading=true;setComposerEnabled(false);$("status").textContent="Uploading photo...";
-  try{
-    const fd=new FormData();fd.append("file",file);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
-    const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{method:"POST",body:fd});
-    const out=await res.json();
-    if(!out.secure_url)throw new Error("Cloudinary upload failed");
-    const data={senderUid:currentUser.uid,username,text:"
+async function sendMessage() {
+  if (sending || uploading || !currentUser) return;
+  const text = input.value.trim();
+  if (!text) return;
+  sending = true;
+  sendBtn.disabled = true;
+  try {
+    if (typingTimer) {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+    }
+    await updateTyping(false);
+    const messageRef = push(ref(db, "messages"));
+    const data = { senderUid: currentUser.uid, username, text, createdAt: Date.now() };
+    if (selectedReply) {
+      data.replyToId = selectedReply.id;
+      data.replyToUsername = selectedReply.username;
+      data.replyToText = selectedReply.text;
+    }
+    await set(messageRef, data);
+    input.value = "";
+    cancelReplySelection();
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent = "SEND ERROR: " + (error.code || "") + " " + error.message;
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
+  }
+}
+
+photoBtn.addEventListener("click", () => photoInput.click());
+
+photoInput.addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file || !currentUser || uploading) return;
+  if (!file.type || !file.type.startsWith("image/")) {
+    statusBox.textContent = "Please select a valid image.";
+    return;
+  }
+  uploading = true;
+  setComposerEnabled(false);
+  statusBox.textContent = "Uploading photo...";
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+    const out = await res.json();
+    if (!out.secure_url) throw new Error(out.error?.message || "Cloudinary upload failed");
+    const data = {
+      senderUid: currentUser.uid,
+      username,
+      text: "📷 Photo",
+      mediaType: "photo",
+      mediaUrl: out.secure_url,
+      mediaName: file.name || "photo.jpg",
+      createdAt: Date.now()
+    };
+    if (selectedReply) {
+      data.replyToId = selectedReply.id;
+      data.replyToUsername = selectedReply.username;
+      data.replyToText = selectedReply.text;
+    }
+    await set(push(ref(db, "messages")), data);
+    cancelReplySelection();
+    statusBox.textContent = "Photo sent!";
+  } catch (error) {
+    console.error(error);
+    statusBox.textContent = "UPLOAD ERROR: " + error.message;
+  } finally {
+    uploading = false;
+    setComposerEnabled(true);
+    photoInput.value = "";
+  }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+async function startChat() {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    currentUser = auth.currentUser || (await signInAnonymously(auth)).user;
+    if (currentUser.uid === ADMIN_UID) {
+      username = "RTU ADMIN";
+      memberName.textContent = "RTU ADMIN • Online";
+      statusBox.textContent = "Welcome Admin!";
+      setComposerEnabled(true);
+      setupPresence();
+      listenMessages();
+      return;
+    }
+    const snap = await get(ref(db, "members/" + currentUser.uid));
+    if (!snap.exists()) {
+      memberName.textContent = "Not registered";
+      statusBox.textContent = "Member not approved yet. UID: " + currentUser.uid;
+      return;
+    }
