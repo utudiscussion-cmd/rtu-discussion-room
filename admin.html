@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,6 +53,7 @@ button{cursor:pointer;border:0}
 .msgActions{display:flex;gap:12px;margin-top:7px;font-size:11px}
 .msgActions button{background:transparent;color:#9edfd0;padding:0}
 .replyQuote{border-left:3px solid #00a884;padding:6px 8px;background:#0002;margin-bottom:7px;font-size:12px;color:#c5d4d9}
+.mediaPhoto{display:block;width:100%;max-width:280px;max-height:320px;object-fit:contain;border-radius:8px;margin:6px 0;background:#0a1115;cursor:pointer}
 .composer{padding:12px;background:#17252d;display:flex;gap:9px;border-top:1px solid #293941}
 .composer input{flex:1;min-width:0;padding:13px;border:0;border-radius:25px;background:#263740;color:white;outline:none}
 .send{background:#00a884;color:white;border-radius:50%;width:45px;height:45px;font-size:18px}
@@ -432,11 +432,18 @@ $("messages").innerHTML=entries.map(([id,m])=>{
 const mine=m.senderUid===ADMIN_UID;
 const date=m.createdAt?new Date(m.createdAt).toLocaleString():"";
 const quote=m.replyToId?`<div class="replyQuote">${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>`:"";
+const photo=m.mediaType==="photo"&&m.mediaUrl
+?`<img class="mediaPhoto" src="${safe(m.mediaUrl)}" alt="${safe(m.mediaName||"Photo")}" loading="lazy" onclick="window.open('${safe(m.mediaUrl)}','_blank','noopener')">`
+:"";
+const text=(m.mediaType==="photo"&&m.mediaUrl&&m.text==="📷 Photo")
+?""
+:`<div>${safe(m.text||"")}</div>`;
 
 return `<div class="msg ${mine?'mine':''}">
 <div class="msgTop">${safe(m.username||"Member")}</div>
 ${quote}
-<div>${safe(m.text||"")}</div>
+${photo}
+${text}
 <div class="msgTime">${safe(date)}</div>
 <div class="msgActions">
 <button onclick="replyMessage('${safe(id)}')">Reply</button>
