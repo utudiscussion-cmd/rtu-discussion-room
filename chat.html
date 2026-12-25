@@ -484,8 +484,8 @@ import { setPersistence, browserLocalPersistence } from "https://www.gstatic.com
 import { ref, get, push, set, remove, onValue, query, limitToLast, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
 const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
-const WORKER_URL = "https://rtu-media-api.utudiscussion.workers.dev";
-const IMAGEKIT_PUBLIC_KEY = "public_7Yp47i3Hx7rMDcDKH6c6bRCJUBE=";
+const CLOUDINARY_CLOUD_NAME = "ahowboir";
+const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
 const MAX_PHOTO_SIZE = 8 * 1024 * 1024;
 
 const $ = id => document.getElementById(id);
@@ -771,19 +771,6 @@ input.addEventListener("keydown", event => {
   }
 });
 
-async function getImageKitSignature() {
-  const idToken = await currentUser.getIdToken(true);
-  const response = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken })
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || ("Upload signer failed (HTTP " + response.status + ")"));
-  if (!result.token || !result.expire || !result.signature) throw new Error("Worker response is missing token, expire or signature.");
-  return result;
-}
-
 async function uploadPhoto(file) {
   if (!currentUser || uploading || !file) return;
   if (!file.type || !file.type.startsWith("image/")) {
@@ -796,25 +783,26 @@ async function uploadPhoto(file) {
   }
   uploading = true;
   setComposerEnabled(false);
-  statusBox.textContent = "Preparing secure photo upload...";
+  statusBox.textContent = "Uploading photo...";
   try {
-    const signed = await getImageKitSignature();
-    statusBox.textContent = "Uploading photo...";
     const form = new FormData();
     form.append("file", file);
-    form.append("fileName", file.name || ("rtu-photo-" + Date.now() + ".jpg"));
-    form.append("publicKey", IMAGEKIT_PUBLIC_KEY);
-    form.append("token", signed.token);
-    form.append("expire", String(signed.expire));
-    form.append("signature", signed.signature);
-    form.append("useUniqueFileName", "true");
+    form.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-    const response = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
-      method: "POST",
-      body: form
-    });
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+      {
+        method: "POST",
+        body: form
+      }
+    );
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.url) throw new Error(result.message || result.error || ("ImageKit upload failed (HTTP " + response.status + ")"));
+    if (!response.ok || !result.secure_url) {
+      throw new Error(
+        (result.error && result.error.message) ||
+        `Upload failed (HTTP ${response.status})`
+      );
+    }
 
     statusBox.textContent = "Saving photo to chat...";
     const messageRef = push(ref(db, "messages"));
@@ -823,7 +811,7 @@ async function uploadPhoto(file) {
       username,
       text: "📷 Photo",
       mediaType: "photo",
-      mediaUrl: result.url,
+      mediaUrl: result.secure_url,
       mediaName: file.name || "RTU Photo",
       createdAt: Date.now()
     };
