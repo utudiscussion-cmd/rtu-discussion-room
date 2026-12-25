@@ -1,214 +1,457 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RTU DISCUSSION ROOM — Admin</title>
-  <style>
-    :root {
-      --bg: #0b1120; --surface: #131c31; --surface-2: #1a2640; --border: #253456;
-      --text: #f1f5f9; --muted: #94a3b8; --accent: #3b82f6; --danger: #ef4444; --online: #22c55e;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
-    }
-    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
-    .brand h1 { font-size: 14px; font-weight: 700; }
-    .sub { font-size: 11px; color: var(--online); }
-    .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .tab { flex: 1; padding: 10px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
-    .tab.active { color: #93c5fd; border-bottom-color: var(--accent); }
-    .panel { flex: 1; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 10px; }
-    .panel.active { display: flex; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .btn { padding: 6px 10px; border-radius: 8px; border: none; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .btn-ok { background: #16a34a; color: #fff; }
-    .btn-del { background: var(--danger); color: #fff; }
-    .btn-blue { background: var(--accent); color: #fff; }
-    .msg-img { width: 100%; max-width: 220px; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
-    .composer { background: var(--surface); border-top: 1px solid var(--border); padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
-    .composer input[type="text"] { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 9px 12px; color: var(--text); outline: none; }
-    .toast-wrap { position: fixed; top: 10px; left: 12px; right: 12px; z-index: 100; pointer-events: none; }
-    .toast { background: rgba(19,28,49,0.98); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 8px 28px rgba(0,0,0,0.6); }
-    .gate { position: fixed; inset: 0; background: var(--bg); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .gate-card { width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center; }
-    .gate-card input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin: 12px 0; text-align: center; font-size: 16px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTU DISCUSSION ROOM | Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1120;color:#e9edef}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.toast-wrap{position:fixed;top:10px;left:12px;right:12px;z-index:10000;pointer-events:none;display:flex;flex-direction:column;gap:8px}
+.toast{pointer-events:auto;background:#131c31;border:1px solid #3b82f6;border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center}
+.toast-body{flex:1;min-width:0}
+.toast-title{font-size:11px;font-weight:bold;color:#93c5fd;text-transform:uppercase}
+.toast-text{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.toast-close{background:none;color:#94a3b8;font-size:18px}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071120,#0f1f38)}
+.loginBox{width:100%;max-width:390px;background:#131c31;padding:30px;border-radius:18px;border:1px solid #253456;box-shadow:0 15px 45px #0008}
+.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;display:block;margin:0 auto 14px}
+.loginBox h2{text-align:center;margin:8px 0;font-size:20px}
+.sub{text-align:center;color:#94a3b8;font-size:13px}
+.loginBox input{width:100%;padding:14px;margin-top:14px;border:1px solid #253456;border-radius:9px;background:#0b1120;color:white;outline:none}
+.primary{background:#3b82f6;color:#fff;padding:13px;border-radius:9px;font-weight:bold;width:100%;margin-top:18px}
+.notice{font-size:12px;color:#ff8585;margin-top:12px;word-break:break-word;line-height:1.6;white-space:pre-line}
+#dashboard{height:100dvh;display:flex;flex-direction:column}
+.topbar{height:64px;background:#131c31;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #253456}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold}
+.brandIcon{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6}
+.topRight{display:flex;align-items:center;gap:10px}
+.logout{background:#1e2c4a;color:white;padding:8px 12px;border-radius:7px;font-size:12px}
+.main{display:flex;flex:1;min-height:0}
+.sidebar{width:280px;min-width:250px;background:#0f172a;border-right:1px solid #253456;display:flex;flex-direction:column}
+.sideTitle{padding:15px;font-weight:bold;font-size:15px}
+.search{margin:0 12px 12px;padding:10px 12px;border:1px solid #253456;border-radius:8px;background:#131c31;color:white;outline:none}
+.memberList{overflow:auto;flex:1}
+.member{padding:12px 15px;border-bottom:1px solid #1e293b;display:flex;align-items:center;gap:11px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#1e3a8a;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.memberInfo{min-width:0;flex:1}
+.memberName{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.memberStatus{font-size:11px;color:#94a3b8;margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.online{background:#22c55e}
+.offline{background:#64748b}
+.stats{padding:12px 15px;border-top:1px solid #253456;font-size:12px;color:#94a3b8;line-height:1.8}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{display:flex;gap:5px;padding:10px;background:#131c31;border-bottom:1px solid #253456;overflow-x:auto}
+.tab{white-space:nowrap;padding:9px 14px;border-radius:7px;background:transparent;color:#94a3b8;font-weight:bold;font-size:12.5px}
+.tab.active{background:#3b82f6;color:white}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.active{display:flex}
+.panelHead{padding:13px 16px;background:#131c31;border-bottom:1px solid #253456;font-weight:bold;font-size:13.5px}
+.chatMessages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#0b1120}
+.msg{max-width:85%;align-self:flex-start;background:#131c31;border:1px solid #253456;padding:10px 12px;border-radius:12px;word-break:break-word;font-size:14px;line-height:1.5}
+.msg.mine{align-self:flex-end;background:#172a4f;border-color:#3b82f666}
+.msgTop{font-size:11px;color:#93c5fd;margin-bottom:4px;font-weight:bold}
+.msgTime{font-size:10px;color:#94a3b8;text-align:right;margin-top:5px}
+.msgActions{display:flex;gap:12px;margin-top:6px;font-size:11px}
+.msgActions button{background:transparent;color:#93c5fd;padding:0}
+.replyQuote{border-left:3px solid #3b82f6;padding:5px 8px;background:#0003;margin-bottom:6px;font-size:12px;color:#cbd5e1;border-radius:4px}
+.mediaPhoto{display:block;width:220px;max-width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:6px 0;background:#0a1115;cursor:pointer;border:1px solid #253456}
+.imgModal{position:fixed;inset:0;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9999;padding:16px;gap:14px}
+.imgModal.open{display:flex}
+.imgModal img{max-width:100%;max-height:75vh;object-fit:contain;border-radius:10px}
+.imgModalActions{display:flex;gap:12px}
+.imgModalActions a,.imgModalActions button{padding:11px 20px;border-radius:8px;border:0;font-size:14px;font-weight:bold;text-decoration:none;cursor:pointer}
+.downloadBtn{background:#3b82f6;color:#fff}
+.closeModalBtn{background:#1e293b;color:#fff}
+.composer{padding:10px;background:#131c31;display:flex;align-items:center;gap:8px;border-top:1px solid #253456}
+.composer input[type="text"]{flex:1;min-width:0;padding:12px 14px;border:1px solid #253456;border-radius:25px;background:#0b1120;color:white;outline:none}
+.photoBtn{background:#1e2c4a;color:#93c5fd;border-radius:50%;width:44px;height:44px;flex-shrink:0;font-size:21px;font-weight:bold}
+.send{background:#3b82f6;color:white;border-radius:50%;width:44px;height:44px;flex-shrink:0;font-size:18px}
+.photoBtn:disabled,.send:disabled{opacity:.45;cursor:not-allowed}
+#photoInput{display:none}
+.listArea{overflow:auto;padding:12px}
+.request,.memberCard{background:#131c31;padding:14px;border-radius:12px;margin-bottom:10px;border:1px solid #253456}
+.cardName{font-weight:bold;margin-bottom:6px;font-size:14.5px}
+.cardMeta{font-size:12px;color:#94a3b8;margin-bottom:10px;word-break:break-word;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.smallBtn{padding:8px 13px;border-radius:7px;color:white;font-size:12px;font-weight:bold}
+.approve{background:#16a34a}
+.reject,.remove{background:#dc2626}
+.empty{text-align:center;color:#64748b;padding:35px 10px}
+@media(max-width:650px){
+.sidebar{width:95px;min-width:95px}
+.sideTitle{font-size:11px;padding:10px 6px}
+.search{margin:0 5px 8px;padding:8px 6px;font-size:11px;width:calc(100% - 10px)}
+.member{padding:9px 4px;flex-direction:column;gap:4px;text-align:center}
+.avatar{width:32px;height:32px;font-size:12px}
+.memberName{font-size:10px;max-width:85px}
+.memberStatus{font-size:9px}
+.stats{font-size:10px;padding:8px 5px}
+.msg{max-width:94%;font-size:13px}
+.photoBtn,.send{width:40px;height:40px}
+}
+</style>
 </head>
 <body>
 
-  <div class="toast-wrap" id="toastWrap"></div>
+<div class="toast-wrap" id="toastWrap"></div>
 
-  <!-- Admin PIN Gate -->
-  <div class="gate" id="pinGate">
-    <div class="gate-card">
-      <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" style="width:64px;height:64px;border-radius:50%;border:2px solid var(--accent);margin-bottom:8px;" />
-      <h2>Admin Panel Login</h2>
-      <input type="password" id="pinInput" placeholder="Enter PIN (1234)" inputmode="numeric" />
-      <button class="btn btn-blue" style="width:100%;padding:10px;" id="pinBtn">Unlock Admin</button>
-    </div>
-  </div>
+<div id="loginPage">
+<div class="loginBox">
+<img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="logo" alt="RTU">
+<h2>RTU DISCUSSION ROOM</h2>
+<p class="sub">Administrator Login</p>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Admin Password">
+<button class="primary" id="loginBtn" onclick="login()">LOGIN TO DASHBOARD</button>
+<div id="loginNotice" class="notice"></div>
+</div>
+</div>
 
-  <header class="header">
-    <div class="brand">
-      <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="logo" />
-      <div>
-        <h1>RTU ADMIN PANEL</h1>
-        <div class="sub">● Live Control Center</div>
-      </div>
-    </div>
-    <button class="btn btn-blue" id="bellBtn">🔔 Alerts</button>
-  </header>
+<div id="dashboard" class="hidden">
+<header class="topbar">
+<div class="brand">
+<img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="brandIcon" alt="RTU">
+<span>RTU DISCUSSION ROOM</span>
+</div>
+<div class="topRight">
+<span style="font-size:12px;color:#22c55e;font-weight:bold">● ADMIN</span>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+</header>
 
-  <div class="tabs">
-    <div class="tab active" data-tab="chats">Live Chat</div>
-    <div class="tab" data-tab="members">Requests (<span id="reqCount">0</span>)</div>
-  </div>
+<div class="main">
+<aside class="sidebar">
+<div class="sideTitle">ALL MEMBERS</div>
+<input class="search" id="memberSearch" placeholder="Search..." oninput="renderMembers()">
+<div class="memberList" id="memberList"></div>
+<div class="stats" id="stats">Loading...</div>
+</aside>
 
-  <section class="panel active" id="chatsPanel"></section>
-  <section class="panel" id="membersPanel"></section>
+<main class="content">
+<nav class="tabs">
+<button class="tab active" onclick="showTab('chatPanel',this)">Group Chat</button>
+<button class="tab" onclick="showTab('requestsPanel',this)">Join Requests (<span id="reqBadge">0</span>)</button>
+<button class="tab" onclick="showTab('allPanel',this)">All Members</button>
+</nav>
 
-  <footer class="composer">
-    <input type="file" id="adminPhoto" accept="image/*" hidden />
-    <button class="btn btn-blue" id="adminPhotoBtn">🖼️</button>
-    <input type="text" id="adminMsg" placeholder="Broadcast as Admin..." />
-    <button class="btn btn-ok" id="adminSendBtn">Send</button>
-  </footer>
+<section class="panel active" id="chatPanel">
+<div class="panelHead" id="chatHead">Group Chat — RTU ADMIN</div>
+<div class="chatMessages" id="messages"><div class="empty">Loading messages...</div></div>
+<div class="composer">
+<input id="messageInput" type="text" placeholder="Type a group message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<input id="photoInput" type="file" accept="image/*">
+<button class="photoBtn" id="photoBtn" type="button" title="Send photo" onclick="document.getElementById('photoInput').click()">＋</button>
+<button class="send" id="sendBtn" type="button" onclick="sendMessage()">➤</button>
+</div>
+</section>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, updateDoc, deleteDoc, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<section class="panel" id="requestsPanel">
+<div class="panelHead">Pending Join Requests</div>
+<div class="listArea" id="requestsList"><div class="empty">Loading requests...</div></div>
+</section>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyB7k_ah7KEiILpsKolcnOVyz-6ozECn9BM",
-      authDomain: "rtu-discussion-room-fc209.firebaseapp.com",
-      databaseURL: "https://rtu-discussion-room-fc209-default-rtdb.firebaseio.com",
-      projectId: "rtu-discussion-room-fc209",
-      storageBucket: "rtu-discussion-room-fc209.firebasestorage.app",
-      messagingSenderId: "513832684706",
-      appId: "1:513832684706:web:2477b1c591b03f1e17dbfb",
-      measurementId: "G-S451227JMH"
-    };
+<section class="panel" id="allPanel">
+<div class="panelHead">All Approved Members</div>
+<div class="listArea" id="allMembersList"><div class="empty">Loading members...</div></div>
+</section>
+</main>
+</div>
+</div>
 
-    const ADMIN_PIN = "1234";
-    const LOGO_URL = "https://i.ibb.co/cVDcT1Z/markup-22354.png";
-    const CLOUDINARY_CLOUD_NAME = "ahowboir";
-    const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
+<div class="imgModal" id="imgModal">
+<img id="modalImg" src="" alt="Preview">
+<div class="imgModalActions">
+<a id="modalDownload" class="downloadBtn" href="" download target="_blank" rel="noopener">⬇ Download</a>
+<button id="modalClose" class="closeModalBtn" type="button" onclick="closeImageModal()">✕ Close</button>
+</div>
+</div>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    let loaded = false;
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+import {signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {ref,get,set,update,remove,push,onValue,query,limitToLast} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
-    document.getElementById("pinBtn").onclick = () => {
-      if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
-        document.getElementById("pinGate").style.display = "none";
-      } else {
-        alert("Wrong PIN");
-      }
-    };
+const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
+const CLOUDINARY_CLOUD_NAME = "ahowboir";
+const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
 
-    document.querySelectorAll(".tab").forEach(t => {
-      t.onclick = () => {
-        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
-        t.classList.add("active");
-        document.getElementById(t.dataset.tab + "Panel").classList.add("active");
-      };
-    });
+let currentAdmin=null, membersData={}, presenceData={}, requestsData={}, messagesData={};
+let replyData=null, listenersStarted=false, uploading=false, initialMsgLoaded=false, lastMsgKey="";
 
-    function notify(title, body) {
-      const wrap = document.getElementById("toastWrap");
-      const d = document.createElement("div");
-      d.className = "toast";
-      d.innerHTML = `<div style="font-size:11px;color:#93c5fd;font-weight:700;">${title}</div><div style="font-size:12.5px;">${body}</div>`;
-      wrap.prepend(d);
-      setTimeout(() => d.remove(), 4000);
-      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body, icon: LOGO_URL });
-      }
-    }
+const $=id=>document.getElementById(id);
 
-    document.getElementById("bellBtn").onclick = async () => {
-      if ("Notification" in window) await Notification.requestPermission();
-      notify("Admin Alerts On", "Member messages aur join requests ka notification aayega.");
-    };
+function showToast(title,text){
+const wrap=$("toastWrap");
+const d=document.createElement("div");
+d.className="toast";
+d.innerHTML=`<div style="font-size:18px">🔔</div><div class="toast-body"><div class="toast-title">${safe(title)}</div><div class="toast-text">${safe(text)}</div></div><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+wrap.prepend(d);
+setTimeout(()=>d.remove(),4000);
+if(navigator.vibrate)navigator.vibrate([120,60,120]);
+try{
+const c=new (window.AudioContext||window.webkitAudioContext)();
+const o=c.createOscillator(),g=c.createGain();
+o.frequency.value=660;g.gain.value=0.07;
+o.connect(g);g.connect(c.destination);
+o.start();o.stop(c.currentTime+0.15);
+}catch(e){}
+}
 
-    const chatsPanel = document.getElementById("chatsPanel");
-    onSnapshot(query(collection(db, "messages"), orderBy("createdAt", "desc")), (snap) => {
-      chatsPanel.innerHTML = "";
-      snap.docChanges().forEach(c => {
-        if (loaded && c.type === "added") {
-          const m = c.doc.data();
-          if (m.role !== "admin") notify("New Member Message", `${m.name}: ${m.text || "Sent a photo"}`);
-        }
-      });
-      snap.forEach(docSnap => {
-        const m = docSnap.data();
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="row">
-            <div><strong style="color:${m.role==='admin'?'#60a5fa':'#34d399'}">${m.name}</strong> <small style="color:#94a3b8;">${m.time||""}</small></div>
-            <button class="btn btn-del" data-id="${docSnap.id}">Delete</button>
-          </div>
-          ${m.text ? `<div style="margin-top:6px;font-size:13.5px;">${m.text}</div>` : ""}
-          ${m.img ? `<img src="${m.img}" class="msg-img" onclick="window.open('${m.img}','_blank')" />` : ""}
-        `;
-        card.querySelector(".btn-del").onclick = () => deleteDoc(doc(db, "messages", docSnap.id));
-        chatsPanel.appendChild(card);
-      });
-      loaded = true;
-    });
+window.showTab=function(panelId,btn){
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+$(panelId).classList.add("active");
+btn.classList.add("active");
+};
 
-    const membersPanel = document.getElementById("membersPanel");
-    onSnapshot(collection(db, "members"), (snap) => {
-      membersPanel.innerHTML = "";
-      let pending = 0;
-      snap.forEach(docSnap => {
-        const m = docSnap.data();
-        if (m.status === "pending") pending++;
-        const card = document.createElement("div");
-        card.className = "card row";
-        card.innerHTML = `
-          <div><strong>${m.name}</strong><div style="font-size:11px;color:#94a3b8;">Status: ${m.status}</div></div>
-          <div style="display:flex;gap:6px;">
-            ${m.status === "pending" ? `<button class="btn btn-ok">Approve</button>` : ""}
-            <button class="btn btn-del">Remove</button>
-          </div>`;
-        const okBtn = card.querySelector(".btn-ok");
-        if (okBtn) okBtn.onclick = () => updateDoc(doc(db, "members", docSnap.id), { status: "approved" });
-        card.querySelector(".btn-del").onclick = () => updateDoc(doc(db, "members", docSnap.id), { status: "removed" });
-        membersPanel.appendChild(card);
-      });
-      document.getElementById("reqCount").textContent = pending;
-    });
+window.openImageModal=function(url,name){
+$("modalImg").src=url;
+const dlUrl=url.includes("/upload/")?url.replace("/upload/","/upload/fl_attachment/"):url;
+$("modalDownload").href=dlUrl;
+$("modalDownload").setAttribute("download",name||"RTU_Photo.jpg");
+$("imgModal").classList.add("open");
+};
 
-    async function sendAdmin(text = "", img = "") {
-      if (!text.trim() && !img) return;
-      await addDoc(collection(db, "messages"), {
-        senderId: "admin", name: "Admin", role: "admin",
-        text: text.trim(), img, time: new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}),
-        createdAt: serverTimestamp()
-      });
-      document.getElementById("adminMsg").value = "";
-    }
-    document.getElementById("adminSendBtn").onclick = () => sendAdmin(document.getElementById("adminMsg").value);
-    document.getElementById("adminPhotoBtn").onclick = () => document.getElementById("adminPhoto").click();
-    document.getElementById("adminPhoto").onchange = async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const fd = new FormData();
-      fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
-      const data = await res.json();
-      if (data.secure_url) await sendAdmin("", data.secure_url);
-      e.target.value = "";
-    };
-  </script>
+window.closeImageModal=function(){
+$("imgModal").classList.remove("open");
+$("modalImg").src="";
+};
+
+$("imgModal").addEventListener("click",e=>{if(e.target===$("imgModal"))window.closeImageModal();});
+
+function uidMatches(loginUID){return String(loginUID).trim()===ADMIN_UID;}
+
+window.login=async function(){
+const email=$("email").value.trim(), password=$("password").value;
+if(!email||!password){$("loginNotice").textContent="Email aur password dono bharein.";return;}
+$("loginBtn").disabled=true;$("loginBtn").textContent="PLEASE WAIT...";$("loginNotice").textContent="";
+try{
+const result=await signInWithEmailAndPassword(auth,email,password);
+if(!uidMatches(result.user.uid)){await signOut(auth);$("loginNotice").textContent="You are not authorized as Admin.";return;}
+currentAdmin=result.user;openDashboard();
+}catch(error){$("loginNotice").textContent=error.code+": "+error.message;}
+finally{$("loginBtn").disabled=false;$("loginBtn").textContent="LOGIN TO DASHBOARD";}
+};
+
+window.logout=async function(){
+await signOut(auth);currentAdmin=null;listenersStarted=false;
+$("dashboard").classList.add("hidden");$("loginPage").classList.remove("hidden");
+};
+
+onAuthStateChanged(auth,user=>{
+if(user&&uidMatches(user.uid)){currentAdmin=user;openDashboard();}
+else{currentAdmin=null;$("dashboard").classList.add("hidden");$("loginPage").classList.remove("hidden");}
+});
+
+function openDashboard(){
+$("loginPage").classList.add("hidden");$("dashboard").classList.remove("hidden");
+startListeners();
+}
+
+function startListeners(){
+if(listenersStarted)return;
+listenersStarted=true;
+
+onValue(ref(db,"members"),snap=>{
+membersData=snap.val()||{};renderMembers();renderAllMembers();renderStats();
+},err=>showToast("DB Error",err.message));
+
+onValue(ref(db,"presence"),snap=>{
+presenceData=snap.val()||{};renderMembers();renderStats();
+});
+
+onValue(ref(db,"joinRequests"),snap=>{
+requestsData=snap.val()||{};renderRequests();
+},err=>showToast("DB Error",err.message));
+
+const msgQuery=query(ref(db,"messages"),limitToLast(100));
+onValue(msgQuery,snap=>{
+messagesData=snap.val()||{};
+const entries=Object.entries(messagesData).sort((a,b)=>(a[1]?.createdAt||0)-(b[1]?.createdAt||0));
+if(entries.length){
+const [newestKey,newest]=entries[entries.length-1];
+if(initialMsgLoaded && newestKey!==lastMsgKey && newest.senderUid!==ADMIN_UID){
+showToast("New Member Message",`${newest.username||"Member"}: ${newest.text||"Sent a photo"}`);
+}
+lastMsgKey=newestKey;
+}
+initialMsgLoaded=true;
+renderMessages();
+},err=>showToast("DB Error",err.message));
+}
+
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function memberName(m){return m.fullName||m.name||m.username||"Member";}
+function isOnline(uid){return !!(presenceData[uid]&&presenceData[uid].online===true);}
+
+function renderStats(){
+const values=Object.entries(membersData).filter(([uid,m])=>m&&m.status==="approved");
+const online=values.filter(([uid])=>isOnline(uid)).length;
+$("stats").innerHTML=`Total: <b>${values.length}</b><br>Online: <b style="color:#22c55e">${online}</b><br>Offline: <b>${values.length-online}</b>`;
+}
+
+window.renderMembers=function(){
+const search=$("memberSearch").value.toLowerCase();
+const list=Object.entries(membersData).filter(([uid,m])=>m&&m.status==="approved"&&memberName(m).toLowerCase().includes(search));
+if(!list.length){$("memberList").innerHTML="<div class='empty'>No members</div>";return;}
+$("memberList").innerHTML=list.map(([uid,m])=>{
+const name=memberName(m),online=isOnline(uid);
+return `<div class="member"><div class="avatar">${safe(name.charAt(0).toUpperCase())}</div><div class="memberInfo"><div class="memberName">${safe(name)}</div><div class="memberStatus"><span class="dot ${online?'online':'offline'}"></span>${online?'Online':'Offline'}</div></div></div>`;
+}).join("");
+};
+
+function renderRequests(){
+const list=Object.entries(requestsData).filter(([uid,r])=>r&&(r.status==="pending"||!r.status));
+$("reqBadge").textContent=list.length;
+if(!list.length){$("requestsList").innerHTML="<div class='empty'>No pending requests</div>";return;}
+$("requestsList").innerHTML=list.map(([uid,r])=>`
+<div class="request"><div class="cardName">${safe(r.fullName||r.name||"New Member")}</div>
+<div class="cardMeta">UID: ${safe(uid)}<br>Status: Pending</div>
+<div class="actions"><button class="smallBtn approve" onclick="approveMember('${safe(uid)}')">Approve</button><button class="smallBtn reject" onclick="rejectMember('${safe(uid)}')">Reject</button></div></div>`).join("");
+}
+
+window.approveMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid))return;
+if(!confirm("Is member ko approve karna hai?"))return;
+try{
+const req=requestsData[uid];
+if(!req)throw new Error("Join request nahi mila.");
+const snap=await get(ref(db,"members"));
+const existing=snap.val()||{};
+let highest=0;
+Object.values(existing).forEach(m=>{
+const n=parseInt(String(m?.memberID||"").replace("RTU",""),10);
+if(Number.isFinite(n))highest=Math.max(highest,n);
+});
+const fullName=req.fullName||req.name||"Member";
+const memberID="RTU"+String(highest+1).padStart(4,"0");
+await set(ref(db,"members/"+uid),{fullName,name:fullName,memberID,status:"approved",createdAt:Date.now()});
+await update(ref(db,"joinRequests/"+uid),{status:"approved"});
+showToast("Approved",`${fullName} (${memberID})`);
+}catch(error){alert("Approve failed: "+error.message);}
+};
+
+window.rejectMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid))return;
+if(!confirm("Is request ko reject karna hai?"))return;
+try{await update(ref(db,"joinRequests/"+uid),{status:"rejected"});showToast("Rejected","Join request rejected.");}
+catch(error){alert("Reject failed: "+error.message);}
+};
+
+function renderAllMembers(){
+const list=Object.entries(membersData).filter(([uid,m])=>m&&m.status==="approved");
+if(!list.length){$("allMembersList").innerHTML="<div class='empty'>No approved members</div>";return;}
+$("allMembersList").innerHTML=list.map(([uid,m])=>`
+<div class="memberCard"><div class="cardName">${safe(memberName(m))}</div>
+<div class="cardMeta">ID: ${safe(m.memberID||"-")} | Status: ${isOnline(uid)?"Online":"Offline"}<br>UID: ${safe(uid)}</div>
+<div class="actions"><button class="smallBtn remove" onclick="removeMember('${safe(uid)}')">Remove Member</button></div></div>`).join("");
+}
+
+window.removeMember=async function(uid){
+if(!currentAdmin||!uidMatches(currentAdmin.uid))return;
+if(!confirm("Is member ko remove karna hai?"))return;
+try{await update(ref(db,"members/"+uid),{status:"removed"});showToast("Removed","Member removed.");}
+catch(error){alert("Remove failed: "+error.message);}
+};
+
+function renderMessages(){
+const entries=Object.entries(messagesData).sort((a,b)=>(a[1]?.createdAt||0)-(b[1]?.createdAt||0));
+if(!entries.length){$("messages").innerHTML="<div class='empty'>No messages yet.</div>";return;}
+$("messages").innerHTML=entries.map(([id,m])=>{
+const mine=m.senderUid===ADMIN_UID;
+const date=m.createdAt?new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+const quote=m.replyToId?`<div class="replyQuote">${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>`:"";
+const photo=m.mediaType==="photo"&&m.mediaUrl?`<img class="mediaPhoto" src="${safe(m.mediaUrl)}" loading="lazy" onclick="openImageModal('${safe(m.mediaUrl)}','${safe(m.mediaName||"RTU_Photo.jpg")}')">`:"";
+const text=(m.mediaType==="photo"&&m.mediaUrl&&m.text==="📷 Photo")?"":`<div>${safe(m.text||"")}</div>`;
+return `<div class="msg ${mine?'mine':''}"><div class="msgTop">${safe(m.username||"Member")}</div>${quote}${photo}${text}<div class="msgTime">${safe(date)}</div><div class="msgActions"><button onclick="replyMessage('${safe(id)}')">Reply</button><button onclick="deleteMessage('${safe(id)}')">Delete</button></div></div>`;
+}).join("");
+$("messages").scrollTop=$("messages").scrollHeight;
+}
+
+window.replyMessage=function(id){
+const m=messagesData[id];if(!m)return;
+replyData={id,username:m.username||"Member",text:m.text||"Photo"};
+$("messageInput").placeholder="Replying to "+replyData.username+"...";
+$("messageInput").focus();
+};
+
+window.deleteMessage=async function(id){
+if(!currentAdmin||!uidMatches(currentAdmin.uid))return;
+if(!confirm("Delete this message?"))return;
+try{await remove(ref(db,"messages/"+id));showToast("Deleted","Message deleted.");}
+catch(error){alert("Delete failed: "+error.message);}
+};
+
+function setComposerEnabled(enabled){
+$("messageInput").disabled=!enabled;$("sendBtn").disabled=!enabled;$("photoBtn").disabled=!enabled;
+}
+
+async function compressImageTo500KB(file,maxBytes=500*1024){
+return new Promise((resolve,reject)=>{
+const reader=new FileReader();reader.readAsDataURL(file);
+reader.onload=e=>{
+const img=new Image();img.src=e.target.result;
+img.onload=()=>{
+const canvas=document.createElement("canvas");
+let w=img.width,h=img.height,maxDim=1600;
+if(w>maxDim||h>maxDim){if(w>h){h=Math.round((h*maxDim)/w);w=maxDim;}else{w=Math.round((w*maxDim)/h);h=maxDim;}}
+canvas.width=w;canvas.height=h;canvas.getContext("2d").drawImage(img,0,0,w,h);
+let q=0.9;
+const tryC=()=>{
+canvas.toBlob(blob=>{
+if(!blob)return reject(new Error("Compression failed."));
+if(blob.size<=maxBytes||q<=0.25)resolve(new File([blob],(file.name||"photo").replace(/\.[^/.]+$/,"")+".jpg",{type:"image/jpeg"}));
+else{q-=0.1;tryC();}
+},"image/jpeg",q);
+};tryC();
+};
+img.onerror=()=>reject(new Error("Image load failed."));
+};
+reader.onerror=()=>reject(new Error("File read failed."));
+});
+}
+
+async function uploadPhoto(file){
+if(!currentAdmin||uploading||!file)return;
+if(!file.type||!file.type.startsWith("image/")){alert("Please select an image.");return;}
+uploading=true;setComposerEnabled(false);$("chatHead").textContent="Uploading photo...";
+try{
+const compressed=await compressImageTo500KB(file);
+const fd=new FormData();
+fd.append("file",compressed);
+fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+const res=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,{method:"POST",body:fd});
+const data=await res.json();
+if(!data.secure_url)throw new Error(data.error?.message||"Upload failed");
+const msgRef=push(ref(db,"messages"));
+const payload={senderUid:ADMIN_UID,username:"RTU ADMIN",text:"📷 Photo",mediaType:"photo",mediaUrl:data.secure_url,mediaName:compressed.name,createdAt:Date.now()};
+if(replyData){payload.replyToId=replyData.id;payload.replyToUsername=replyData.username;payload.replyToText=replyData.text;replyData=null;$("messageInput").placeholder="Type a group message...";}
+await set(msgRef,payload);
+}catch(error){alert("Photo upload error: "+error.message);}
+finally{uploading=false;setComposerEnabled(true);$("chatHead").textContent="Group Chat — RTU ADMIN";$("photoInput").value="";}
+}
+
+$("photoInput").addEventListener("change",e=>uploadPhoto(e.target.files[0]));
+
+window.sendMessage=async function(){
+if(!currentAdmin||uploading)return;
+const text=$("messageInput").value.trim();
+if(!text)return;
+setComposerEnabled(false);
+try{
+const msgRef=push(ref(db,"messages"));
+const payload={senderUid:ADMIN_UID,username:"RTU ADMIN",text,createdAt:Date.now()};
+if(replyData){payload.replyToId=replyData.id;payload.replyToUsername=replyData.username;payload.replyToText=replyData.text;replyData=null;$("messageInput").placeholder="Type a group message...";}
+await set(msgRef,payload);
+$("messageInput").value="";
+}catch(error){alert("Send error: "+error.message);}
+finally{setComposerEnabled(true);}
+};
+</script>
 </body>
 </html>
