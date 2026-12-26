@@ -231,6 +231,7 @@
   const $ = id => document.getElementById(id);
   let currentUser = null, username = "", sending = false, uploading = false;
   let replyData = null, unread = 0, initialLoaded = false, lastMsgKey = "";
+  const msgCache = new Map();
 
   function safe(v) {
     return String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -238,7 +239,11 @@
     }[c]));
   }
 
-  function setComposer(on) { $("msgInput").disabled = !on; $("sendBtn").disabled = !on; $("photoBtn").disabled = !on; }
+  function setComposer(on) {
+    $("msgInput").disabled = !on;
+    $("sendBtn").disabled = !on;
+    $("photoBtn").disabled = !on;
+  }
 
   function showToast(title, body) {
     try {
@@ -268,12 +273,12 @@
     showToast("Alerts Active", "Ab incoming messages ka alert upar aayega.");
   };
 
-  window.openImg = (url, name) => {
+  function openImg(url, name) {
     $("modalImg").src = url;
     $("modalDownload").href = url.includes("/upload/") ? url.replace("/upload/", "/upload/fl_attachment/") : url;
     $("modalDownload").setAttribute("download", name || "rtu_photo.jpg");
     $("imgModal").classList.add("open");
-  };
+  }
   $("modalClose").onclick = () => { $("imgModal").classList.remove("open"); $("modalImg").src = ""; };
   $("imgModal").onclick = e => { if (e.target === $("imgModal")) $("modalClose").click(); };
 
@@ -293,12 +298,18 @@
   function listenMessages() {
     onValue(query(ref(db, "messages"), limitToLast(100)), snap => {
       const box = $("chatFeed");
+      msgCache.clear();
       if (!snap.exists()) {
         box.innerHTML = `<div class="empty">No messages yet. Say Hello!</div>`;
         return;
       }
       const list = [];
-      snap.forEach(c => list.push([c.key, c.val() || {}]));
+      snap.forEach(c => {
+        const val = c.val() || {};
+        msgCache.set(c.key, val);
+        list.push([c.key, val]);
+      });
+      list.sort((a, b) => (a[1]?.createdAt || 0) - (b[1]?.createdAt || 0));
 
       if (list.length > 0) {
         const [nKey, nVal] = list[list.length - 1];
@@ -320,10 +331,15 @@
         const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
         const quote = m.replyToId ? `<div class="reply-quote">↩ ${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>` : "";
         const photo = (m.mediaType === "photo" && m.mediaUrl)
-          ? `<img src="${safe(m.mediaUrl)}" class="msg-img" loading="lazy" onclick="openImg('${safe(m.mediaUrl)}','${safe(m.mediaName || "rtu_photo.jpg")}')" />`
+          ? `<img src="${safe(m.mediaUrl)}" class="msg-img" loading="lazy" data-img-id="${safe(id)}" />`
           : "";
-        const text = (m.mediaType === "photo" && m.mediaUrl && m.text === "📷 Photo") ? "" : `<div class="msg-text">${safe(m.text || "")}</div>`;
-        const delBtn = currentUser.uid === ADMIN_UID ? `<button class="del-btn" onclick="deleteMsg('${safe(id)}')">🗑 Delete</button>` : "";
+        const text = (m.mediaType === "photo" && m.mediaUrl && m.text === "📷 Photo")
+          ? ""
+          : `<div class="msg-text">${safe(m.text || "")}</div>`;
+        const delBtn = currentUser.uid === ADMIN_UID
+          ? `<button class="del-btn" type="button" data-del-id="${safe(id)}">🗑 Delete</button>`
+          : "";
+
         return `
           <div class="msg ${mine ? "mine" : ""}">
             <div class="avatar">${safe(initial)}</div>
@@ -335,7 +351,7 @@
               </div>
               ${quote}${photo}${text}
               <div class="msg-actions">
-                <button onclick="startReply('${safe(id)}','${safe(name)}','${safe(m.text || "Photo")}')">↩ Reply</button>
+                <button type="button" data-reply-id="${safe(id)}">↩ Reply</button>
                 ${delBtn}
               </div>
             </div>
@@ -345,22 +361,39 @@
       box.scrollTop = box.scrollHeight;
     }, err => {
       $("onlineStatus").textContent = "Error: " + (err.code || err.message);
+      $("chatFeed").innerHTML = `<div class="empty">Firebase Read Error: ${safe(err.code || err.message)}</div>`;
     });
   }
 
-  window.startReply = (id, name, text) => {
-    replyData = { id, username: name, text };
-    $("replyName").textContent = "Replying to " + name;
-    $("replyText").textContent = text;
-    $("replyPreview").style.display = "block";
-    $("msgInput").focus();
-  };
-  $("cancelReply").onclick = () => { replyData = null; $("replyPreview").style.display = "none"; };
+  $("chatFeed").addEventListener("click", async e => {
+    const imgEl = e.target.closest("[data-img-id]");
+    if (imgEl) {
+      const m = msgCache.get(imgEl.dataset.imgId);
+      if (m?.mediaUrl) openImg(m.mediaUrl, m.mediaName);
+      return;
+    }
+    const replyBtn = e.target.closest("[data-reply-id]");
+    if (replyBtn) {
+      const id = replyBtn.dataset.replyId;
+      const m = msgCache.get(id);
+      if (m) {
+        replyData = { id, username: m.username || "Member", text: m.text || "Photo" };
+        $("replyName").textContent = "Replying to " + replyData.username;
+        $("replyText").textContent = replyData.text;
+        $("replyPreview").style.display = "block";
+        $("msgInput").focus();
+      }
+      return;
+    }
+    const delBtn = e.target.closest("[data-del-id]");
+    if (delBtn) {
+      if (!currentUser || currentUser.uid !== ADMIN_UID || !confirm("Delete this message?")) return;
+      try { await remove(ref(db, "messages/" + delBtn.dataset.delId)); }
+      catch (err) { alert("Delete error: " + err.message); }
+    }
+  });
 
-  window.deleteMsg = async id => {
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !confirm("Delete this message?")) return;
-    try { await remove(ref(db, "messages/" + id)); } catch (e) { alert("Delete error: " + e.message); }
-  };
+  $("cancelReply").onclick = () => { replyData = null; $("replyPreview").style.display = "none"; };
 
   async function sendText() {
     if (sending || uploading || !currentUser) return;
@@ -368,34 +401,59 @@
     sending = true; setComposer(false);
     try {
       const payload = { senderUid: currentUser.uid, username, text, createdAt: Date.now() };
-      if (replyData) { payload.replyToId = replyData.id; payload.replyToUsername = replyData.username; payload.replyToText = replyData.text; }
+      if (replyData) {
+        payload.replyToId = replyData.id;
+        payload.replyToUsername = replyData.username;
+        payload.replyToText = replyData.text;
+      }
       await set(push(ref(db, "messages")), payload);
       $("msgInput").value = ""; replyData = null; $("replyPreview").style.display = "none";
-    } catch (e) { alert("Send error: " + (e.code || "") + " " + e.message); }
-    finally { sending = false; setComposer(true); }
+    } catch (e) {
+      alert("Send error: " + (e.code || "") + " " + e.message);
+    } finally {
+      sending = false; setComposer(true);
+    }
   }
 
   $("sendBtn").onclick = sendText;
   $("msgInput").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
 
   $("emojiToggle").onclick = () => $("emojiBar").classList.toggle("open");
-  $("emojiBar").onclick = e => { if (e.target.tagName === "SPAN") { $("msgInput").value += e.target.textContent; $("msgInput").focus(); } };
+  $("emojiBar").onclick = e => {
+    if (e.target.tagName === "SPAN") {
+      $("msgInput").value += e.target.textContent;
+      $("msgInput").focus();
+    }
+  };
 
   $("photoBtn").onclick = () => $("photoInput").click();
   $("photoInput").onchange = async e => {
     const file = e.target.files[0]; if (!file || !currentUser || uploading) return;
     uploading = true; setComposer(false);
     try {
-      const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
       const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
       const data = await res.json();
       if (!data.secure_url) throw new Error("Upload failed");
-      const payload = { senderUid: currentUser.uid, username, text: "📷 Photo", mediaType: "photo", mediaUrl: data.secure_url, mediaName: file.name || "photo.jpg", createdAt: Date.now() };
-      if (replyData) { payload.replyToId = replyData.id; payload.replyToUsername = replyData.username; payload.replyToText = replyData.text; }
+      const payload = {
+        senderUid: currentUser.uid, username, text: "📷 Photo",
+        mediaType: "photo", mediaUrl: data.secure_url,
+        mediaName: file.name || "photo.jpg", createdAt: Date.now()
+      };
+      if (replyData) {
+        payload.replyToId = replyData.id;
+        payload.replyToUsername = replyData.username;
+        payload.replyToText = replyData.text;
+      }
       await set(push(ref(db, "messages")), payload);
       replyData = null; $("replyPreview").style.display = "none";
-    } catch (err) { alert("Upload error: " + err.message); }
-    finally { uploading = false; setComposer(true); $("photoInput").value = ""; }
+    } catch (err) {
+      alert("Upload error: " + err.message);
+    } finally {
+      uploading = false; setComposer(true); $("photoInput").value = "";
+    }
   };
 
   async function startChat() {
@@ -421,7 +479,7 @@
         return;
       }
 
-      username = snap.val().fullName || "Member";
+      username = (snap.val().fullName || snap.val().name || "Member").trim();
       $("userLabel").textContent = username;
       setComposer(true);
       setupPresence();
