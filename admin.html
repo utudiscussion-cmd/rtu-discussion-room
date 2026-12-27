@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b1120" />
+<title>RTU DISCUSSION ROOM | Admin Panel</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #131c31;
+    --surface-2: #1a2640;
+    --border: #253456;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-glow: rgba(59, 130, 246, 0.35);
+    --cyan-glow: rgba(56, 189, 248, 0.45);
+    --green: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-image:
+      linear-gradient(rgba(37, 52, 86, 0.22) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 52, 86, 0.22) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .hidden { display: none !important; }
+
+  /* Toast Notifications */
+  .toast-wrap {
+    position: fixed; top: 10px; left: 12px; right: 12px; z-index: 10000;
+    pointer-events: none; display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    pointer-events: auto; background: rgba(19, 28, 49, 0.98);
+    border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6), 0 0 16px var(--accent-glow);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast-body { flex: 1; min-width: 0; }
+  .toast-title { font-size: 11px; font-weight: 700; color: #93c5fd; text-transform: uppercase; }
+  .toast-text { font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .toast-close { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+
+  /* Login Page */
+  #loginPage {
+    min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px 22px; text-align: center;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+  }
+  .login-logo {
+    width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+    border: 2px solid var(--accent); margin-bottom: 12px;
+  }
+  .login-card h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .login-card input {
+    width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px; outline: none; margin-bottom: 12px;
+  }
+  .login-card input:focus { border-color: var(--accent); }
+  .btn-login {
+    width: 100%; padding: 13px; border-radius: 10px; border: none;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .btn-login:disabled { opacity: 0.55; }
+  .login-err { margin-top: 12px; font-size: 12px; color: #fca5a5; word-break: break-word; }
+
+  /* Dashboard */
+  #dashboard { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .header {
+    background: rgba(19, 28, 49, 0.96); border-bottom: 1px solid var(--border);
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+  .brand-info h1 { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .role-chip {
+    font-size: 9.5px; padding: 2px 7px; border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+  .status { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .bell-btn {
+    position: relative; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 15px; cursor: pointer;
+  }
+  .badge {
+    position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .logout-btn {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Highlighted Glowing Tabs */
+  .tabs {
+    display: flex; gap: 6px; padding: 8px 8px; background: rgba(11, 17, 32, 0.96);
+    border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1 0 auto; white-space: nowrap; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid #38bdf8;
+    background: linear-gradient(180deg, #163a5f 0%, #0f2540 100%);
+    color: #ffffff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: all 0.2s ease;
+  }
+  .tab.active {
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    border-color: #93c5fd;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(59, 130, 246, 0.75), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  /* Panels */
+  .panel { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .panel.active { display: flex; }
+
+  /* Chart Panel */
+  .chart-toolbar {
+    display: flex; gap: 6px; padding: 8px 10px; background: var(--surface);
+    border-bottom: 1px solid var(--border); align-items: center; overflow-x: auto; flex-shrink: 0;
+  }
+  .sym-btn {
+    padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .sym-btn.active { background: var(--accent); border-color: #93c5fd; color: #fff; }
+  .hide-bar-btn {
+    margin-left: auto; padding: 5px 10px; border-radius: 7px; border: 1px solid #ef4444;
+    background: rgba(239, 68, 68, 0.2); color: #fca5a5; font-size: 11px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .tv-wrap { flex: 1; min-height: 0; width: 100%; background: #0b1120; }
+
+  /* RTU Ai Panel */
+  .ai-feed {
+    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ai-msg {
+    max-width: 90%; padding: 9px 12px; border-radius: 13px; font-size: 13px; line-height: 1.45;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .ai-msg.user {
+    align-self: flex-end; background: #1d4ed8; color: #fff; border: 1px solid #60a5fa;
+  }
+  .ai-msg.bot {
+    align-self: flex-start; background: var(--surface); color: var(--text); border: 1px solid #38bdf8;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.15);
+  }
+  .ai-label { font-size: 9.5px; font-weight: 800; color: #38bdf8; margin-bottom: 3px; text-transform: uppercase; }
+
+  /* Chat Feed */
+  .chat-feed {
+    flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg { display: flex; gap: 8px; max-width: 90%; align-self: flex-start; }
+  .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2);
+    border: 1px solid var(--border); display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .bubble {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 8px 11px; min-width: 100px; word-break: break-word;
+  }
+  .msg.mine .bubble { background: #172a4f; border-color: rgba(59, 130, 246, 0.5); }
+  .msg-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+  .sender { font-size: 12px; font-weight: 700; }
+  .tag { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; }
+  .tag.admin { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+  .tag.member { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .time { font-size: 9.5px; color: var(--muted); }
+  .msg-text { font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; }
+  .reply-quote {
+    border-left: 3px solid var(--accent); background: rgba(0, 0, 0, 0.25);
+    padding: 4px 7px; border-radius: 4px; margin-bottom: 5px; font-size: 11px; color: #cbd5e1;
+  }
+  .msg-img {
+    width: 100%; max-width: 230px; max-height: 260px; object-fit: cover;
+    border-radius: 10px; margin-top: 5px; border: 1px solid var(--border); display: block; cursor: pointer;
+  }
+  .msg-actions { display: flex; gap: 10px; margin-top: 5px; }
+  .msg-actions button { background: none; border: 0; color: #93c5fd; font-size: 10.5px; cursor: pointer; padding: 0; }
+  .msg-actions .del-btn { color: #f87171; }
+
+  /* Reply Preview */
+  .reply-preview {
+    display: none; position: relative; padding: 7px 36px 7px 12px;
+    background: var(--surface); border-top: 1px solid var(--border); border-left: 3px solid var(--accent);
+    font-size: 11.5px; flex-shrink: 0;
+  }
+  .reply-preview strong { display: block; color: #93c5fd; font-size: 11px; }
+  .reply-preview span { display: block; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reply-cancel { position: absolute; right: 10px; top: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+
+  /* Emoji Bar */
+  .emoji-bar {
+    display: none; background: var(--surface); border-top: 1px solid var(--border);
+    padding: 7px 10px; gap: 10px; overflow-x: auto; font-size: 21px; flex-shrink: 0;
+  }
+  .emoji-bar.open { display: flex; }
+  .emoji-bar span { cursor: pointer; }
+
+  /* Composer */
+  .composer {
+    background: rgba(19, 28, 49, 0.96); border-top: 1px solid var(--border);
+    padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 16px;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .input-wrap {
+    flex: 1; display: flex; align-items: center; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 999px; padding: 0 12px; height: 40px;
+  }
+  .input-wrap input {
+    flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-size: 13.5px;
+  }
+  .send-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--accent); color: #fff; font-size: 16px;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .send-btn:disabled, .icon-btn:disabled { opacity: 0.45; }
+
+  /* Cards for Requests & Members */
+  .list-area { flex: 1; overflow-y: auto; padding: 12px; }
+  .card-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .card-name { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .card-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; word-break: break-all; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-sm {
+    padding: 8px 14px; border-radius: 8px; border: 0; color: #fff;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn-approve { background: #16a34a; }
+  .btn-reject, .btn-remove { background: #dc2626; }
+  .search-box {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); margin-bottom: 10px; outline: none; font-size: 13px;
+  }
+  .empty { text-align: center; color: var(--muted); padding: 36px 10px; font-size: 13px; }
+
+  /* Image Modal */
+  .img-modal {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 9999; padding: 16px; gap: 14px;
+  }
+  .img-modal.open { display: flex; }
+  .img-modal img { max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 10px; }
+  .img-modal-actions { display: flex; gap: 12px; }
+  .img-modal-actions a, .img-modal-actions button {
+    padding: 11px 20px; border-radius: 8px; border: 0; font-size: 14px; font-weight: 700;
+    text-decoration: none; cursor: pointer; color: #fff;
+  }
+  .dl-btn { background: var(--accent); }
+  .close-btn { background: var(--surface-2); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Login Screen -->
+<div id="loginPage">
+  <div class="login-card">
+    <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="login-logo" alt="RTU" />
+    <h2>RTU DISCUSSION ROOM</h2>
+    <p>Admin Control Panel Login</p>
+    <input id="email" type="email" placeholder="Admin Email" autocomplete="email" />
+    <input id="password" type="password" placeholder="Admin Password" autocomplete="current-password" />
+    <button class="btn-login" id="loginBtn">LOGIN TO DASHBOARD</button>
+    <div id="loginErr" class="login-err"></div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="hidden">
+  <header class="header">
+    <div class="brand">
+      <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="logo" alt="RTU" />
+      <div class="brand-info">
+        <h1>RTU DISCUSSION <span class="role-chip">ADMIN</span></h1>
+        <div class="status"><span class="dot"></span> <span id="onlineStats">0 online</span></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="bell-btn" id="bellBtn" title="Notifications">
+        🔔 <span class="badge" id="notifBadge">0</span>
+      </button>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab" data-tab="chartPanel">Chart</button>
+    <button class="tab" data-tab="aiPanel">RTU Ai</button>
+    <button class="tab active" data-tab="chatPanel">Live Chat</button>
+    <button class="tab" data-tab="reqPanel">Requests (<span id="reqCount">0</span>)</button>
+    <button class="tab" data-tab="membersPanel">Members (<span id="memCount">0</span>)</button>
+  </nav>
+
+  <!-- Chart Panel -->
+  <section class="panel" id="chartPanel">
+    <div class="chart-toolbar">
+      <button class="sym-btn active" data-sym="BINANCE:BTCUSDT">BTC</button>
+      <button class="sym-btn" data-sym="BINANCE:ETHUSDT">ETH</button>
+      <button class="sym-btn" data-sym="OANDA:XAUUSD">GOLD</button>
+      <button class="sym-btn" data-sym="NSE:NIFTY">NIFTY</button>
+      <button class="hide-bar-btn" id="hideChartBtn" type="button">Hide Chart</button>
+    </div>
+    <div class="tv-wrap" id="tvChartContainer"></div>
+  </section>
+
+  <!-- RTU Ai Panel -->
+  <section class="panel" id="aiPanel">
+    <div class="chart-toolbar">
+      <span style="font-size:12px;font-weight:700;color:#38bdf8;">RTU Ai Assistant</span>
+      <button class="hide-bar-btn" id="hideAiBtn" type="button">Hide AI</button>
+    </div>
+    <div class="ai-feed" id="aiFeed">
+      <div class="ai-msg bot">
+        <div class="ai-label">RTU Ai</div>
+        Hello! Main RTU Ai hoon. Trading, charts, ya koi bhi sawal puchhein.
+      </div>
+    </div>
+    <footer class="composer">
+      <div class="input-wrap">
+        <input type="text" id="aiInput" placeholder="Ask RTU Ai anything..." maxlength="1000" />
+      </div>
+      <button class="send-btn" id="aiSendBtn" title="Ask">➤</button>
+    </footer>
+  </section>
+
+  <!-- Chat Panel -->
+  <section class="panel active" id="chatPanel">
+    <main class="chat-feed" id="chatFeed"><div class="empty">Loading messages...</div></main>
+    <div class="reply-preview" id="replyPreview">
+      <strong id="replyName">Replying to</strong>
+      <span id="replyText"></span>
+      <button class="reply-cancel" id="cancelReply" type="button">×</button>
+    </div>
+    <div class="emoji-bar" id="emojiBar">
+      <span>😀</span><span>👍</span><span>🔥</span><span>❤️</span><span>🙏</span>
+      <span>😂</span><span>📊</span><span>📈</span><span>📉</span><span>✅</span>
+      <span>⚠️</span><span>💯</span><span>🚀</span><span>👀</span><span>🤝</span>
+    </div>
+    <footer class="composer">
+      <input type="file" id="photoInput" accept="image/*" hidden />
+      <button class="icon-btn" id="photoBtn" title="Send Photo">🖼️</button>
+      <div class="input-wrap">
+        <input type="text" id="msgInput" placeholder="Broadcast as RTU ADMIN..." maxlength="1000" />
+        <span id="emojiToggle" style="cursor:pointer;font-size:18px;">😊</span>
+      </div>
+      <button class="send-btn" id="sendBtn" title="Send">➤</button>
+    </footer>
+  </section>
+
+  <!-- Requests Panel -->
+  <section class="panel" id="reqPanel">
+    <div class="list-area" id="reqList"><div class="empty">Loading requests...</div></div>
+  </section>
+
+  <!-- Members Panel -->
+  <section class="panel" id="membersPanel">
+    <div class="list-area">
+      <input type="text" class="search-box" id="memberSearch" placeholder="Search approved members..." />
+      <div id="allMembersList"><div class="empty">Loading members...</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="img-modal" id="imgModal">
+  <img id="modalImg" src="" alt="Preview" />
+  <div class="img-modal-actions">
+    <a id="modalDownload" class="dl-btn" href="" download target="_blank" rel="noopener">⬇ Download</a>
+    <button id="modalClose" class="close-btn" type="button">✕ Close</button>
+  </div>
+</div>
+
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script type="module">
+  import { auth, db } from "./firebase-config.js";
+  import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import { ref, get, set, update, remove, push, onValue, query, limitToLast } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+  const ADMIN_UID = "xpzTPRFJ6Rhr9Cs7jI1oO2GpziJ2";
+  const LOGO_URL = "https://i.ibb.co/cVDcT1Z/markup-22354.png";
+  const CLOUDINARY_CLOUD_NAME = "ahowboir";
+  const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
+  const GEMINI_API_KEY = "AQ.Ab8RN6J4hjsC5UfTgjiZ14Ih-dDrDgwc6GmV2tzgxBFC-oFXLg";
+
+  const $ = id => document.getElementById(id);
+  let currentAdmin = null, membersData = {}, presenceData = {}, requestsData = {}, messagesData = {};
+  let replyData = null, listenersStarted = false, uploading = false, unread = 0;
+  let initialMsgsLoaded = false, lastMsgKey = "";
+  let chartLoaded = false, currentSym = "BINANCE:BTCUSDT";
+
+  function safe(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function showToast(title, body) {
+    try {
+      const t = document.createElement("div");
+      t.className = "toast";
+      t.innerHTML = `<div style="font-size:18px">🔔</div><div class="toast-body"><div class="toast-title">${safe(title)}</div><div class="toast-text">${safe(body)}</div></div><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+      $("toastWrap").prepend(t);
+      setTimeout(() => t.remove(), 4000);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.value = 660; g.gain.value = 0.07;
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.15);
+    } catch (e) {}
+    unread++;
+    $("notifBadge").style.display = "flex";
+    $("notifBadge").textContent = unread > 9 ? "9+" : unread;
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body, icon: LOGO_URL });
+    }
+  }
+
+  $("bellBtn").onclick = async () => {
+    unread = 0; $("notifBadge").style.display = "none";
+    if ("Notification" in window) await Notification.requestPermission();
+    showToast("Alerts Active", "Admin notifications chalu hain.");
+  };
+
+  function activateTab(tabId) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tabId));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+    if (tabId === "chartPanel" && !chartLoaded) {
+      loadTradingView(currentSym);
+    }
+  }
+
+  function loadTradingView(symbol) {
+    currentSym = symbol;
+    $("tvChartContainer").innerHTML = "";
+    if (typeof TradingView !== "undefined") {
+      new TradingView.widget({
+        autosize: true,
+        symbol: symbol,
+        interval: "15",
+        timezone: "Asia/Kolkata",
+        theme: "dark",
+        style: "1",
+        locale: "en",
+        container_id: "tvChartContainer",
+        hide_side_toolbar: true,
+        allow_symbol_change: true
+      });
+      chartLoaded = true;
+    }
+  }
+
+  // Tabs with Toggle Behavior for Chart & RTU Ai
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.tab;
+      const isActive = btn.classList.contains("active");
+      if (isActive && (target === "chartPanel" || target === "aiPanel")) {
+        activateTab("chatPanel");
+      } else {
+        activateTab(target);
+      }
+    };
+  });
+
+  $("hideChartBtn").onclick = () => activateTab("chatPanel");
+  $("hideAiBtn").onclick = () => activateTab("chatPanel");
+
+  document.querySelectorAll(".sym-btn").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".sym-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      chartLoaded = false;
+      loadTradingView(b.dataset.sym);
+    };
+  });
+
+  // RTU Ai Chat Logic
+  async function askRtuAi() {
+    const q = $("aiInput").value.trim();
+    if (!q) return;
+    $("aiInput").value = "";
+    $("aiSendBtn").disabled = true;
+
+    const uDiv = document.createElement("div");
+    uDiv.className = "ai-msg user";
+    uDiv.textContent = q;
+    $("aiFeed").appendChild(uDiv);
+
+    const bDiv = document.createElement("div");
+    bDiv.className = "ai-msg bot";
+    bDiv.innerHTML = `<div class="ai-label">RTU Ai</div>Soch raha hoon...`;
+    $("aiFeed").appendChild(bDiv);
+    $("aiFeed").scrollTop = $("aiFeed").scrollHeight;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: q }] }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message || "API Error");
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Koi jawab nahi mila.";
+      bDiv.innerHTML = `<div class="ai-label">RTU Ai</div>${safe(reply)}`;
+    } catch (err) {
+      bDiv.innerHTML = `<div class="ai-label">RTU Ai</div>Error: ${safe(err.message)}`;
+    } finally {
+      $("aiSendBtn").disabled = false;
+      $("aiFeed").scrollTop = $("aiFeed").scrollHeight;
+    }
+  }
+  $("aiSendBtn").onclick = askRtuAi;
+  $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") askRtuAi(); });
+
+  // Image Modal
+  window.openImg = (url, name) => {
+    $("modalImg").src = url;
+    $("modalDownload").href = url.includes("/upload/") ? url.replace("/upload/", "/upload/fl_attachment/") : url;
+    $("modalDownload").setAttribute("download", name || "rtu_photo.jpg");
+    $("imgModal").classList.add("open");
+  };
+  $("modalClose").onclick = () => { $("imgModal").classList.remove("open"); $("modalImg").src = ""; };
+  $("imgModal").onclick = e => { if (e.target === $("imgModal")) $("modalClose").click(); };
+
+  // Auth
+  $("loginBtn").onclick = async () => {
+    const email = $("email").value.trim(), pass = $("password").value;
+    if (!email || !pass) { $("loginErr").textContent = "Email aur password dono bharein."; return; }
+    $("loginBtn").disabled = true; $("loginBtn").textContent = "PLEASE WAIT..."; $("loginErr").textContent = "";
+    try {
+      const res = await signInWithEmailAndPassword(auth, email, pass);
+      if (String(res.user.uid).trim() !== ADMIN_UID) {
+        await signOut(auth);
+        $("loginErr").textContent = "Unauthorized account. Only Admin allowed.";
+      }
+    } catch (e) {
+      $("loginErr").textContent = (e.code || "") + ": " + e.message;
+    } finally {
+      $("loginBtn").disabled = false; $("loginBtn").textContent = "LOGIN TO DASHBOARD";
+    }
+  };
+
+  $("logoutBtn").onclick = async () => {
+    await signOut(auth);
+    listenersStarted = false;
+  };
+
+  onAuthStateChanged(auth, user => {
+    if (user && String(user.uid).trim() === ADMIN_UID) {
+      currentAdmin = user;
+      $("loginPage").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+      startListeners();
+    } else {
+      currentAdmin = null;
+      $("dashboard").classList.add("hidden");
+      $("loginPage").classList.remove("hidden");
+    }
+  });
+
+  function startListeners() {
+    if (listenersStarted) return;
+    listenersStarted = true;
+
+    onValue(ref(db, "members"), snap => {
+      membersData = snap.val() || {};
+      renderMembers();
+      updateOnlineStats();
+    });
+
+    onValue(ref(db, "presence"), snap => {
+      presenceData = snap.val() || {};
+      updateOnlineStats();
+    });
+
+    onValue(ref(db, "joinRequests"), snap => {
+      requestsData = snap.val() || {};
+      renderRequests();
+    });
+
+    onValue(query(ref(db, "messages"), limitToLast(100)), snap => {
+      messagesData = snap.val() || {};
+      const entries = Object.entries(messagesData).sort((a, b) => (a[1]?.createdAt || 0) - (b[1]?.createdAt || 0));
+      if (entries.length) {
+        const [nKey, nVal] = entries[entries.length - 1];
+        if (initialMsgsLoaded && nKey !== lastMsgKey && nVal.senderUid !== ADMIN_UID) {
+          showToast("New Member Message", `${nVal.username || "Member"}: ${nVal.text || "Sent a photo"}`);
+        }
+        lastMsgKey = nKey;
+      }
+      initialMsgsLoaded = true;
+      renderMessages();
+    });
+  }
+
+  function isOnline(uid) { return !!(presenceData[uid] && presenceData[uid].online === true); }
+
+  function updateOnlineStats() {
+    const approved = Object.entries(membersData).filter(([, m]) => m && m.status === "approved");
+    const online = approved.filter(([uid]) => isOnline(uid)).length;
+    $("memCount").textContent = approved.length;
+    $("onlineStats").textContent = `${online} online • ${approved.length} members`;
+  }
+
+  function renderRequests() {
+    const list = Object.entries(requestsData).filter(([, r]) => r && (r.status === "pending" || !r.status));
+    $("reqCount").textContent = list.length;
+    if (!list.length) {
+      $("reqList").innerHTML = `<div class="empty">No pending join requests</div>`;
+      return;
+    }
+    $("reqList").innerHTML = list.map(([uid, r]) => `
+      <div class="card-item">
+        <div class="card-name">${safe(r.fullName || r.name || "New Member")}</div>
+        <div class="card-meta">UID: ${safe(uid)}<br>Status: Pending</div>
+        <div class="btn-row">
+          <button class="btn-sm btn-approve" onclick="approveMember('${safe(uid)}')">✓ Approve</button>
+          <button class="btn-sm btn-reject" onclick="rejectMember('${safe(uid)}')">✕ Reject</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.approveMember = async uid => {
+    if (!currentAdmin || !confirm("Is member ko approve karna hai?")) return;
+    try {
+      const req = requestsData[uid];
+      if (!req) throw new Error("Request nahi mila.");
+      const snap = await get(ref(db, "members"));
+      const existing = snap.val() || {};
+      let highest = 0;
+      Object.values(existing).forEach(m => {
+        const n = parseInt(String(m?.memberID || "").replace("RTU", ""), 10);
+        if (Number.isFinite(n)) highest = Math.max(highest, n);
+      });
+      const fullName = (req.fullName || req.name || "Member").trim();
+      const memberID = "RTU" + String(highest + 1).padStart(4, "0");
+      await set(ref(db, "members/" + uid), { fullName, name: fullName, memberID, status: "approved", createdAt: Date.now() });
+      await update(ref(db, "joinRequests/" + uid), { status: "approved" });
+      showToast("Approved", `${fullName} (${memberID})`);
+    } catch (e) { alert("Approve error: " + e.message); }
+  };
+
+  window.rejectMember = async uid => {
+    if (!currentAdmin || !confirm("Is request ko reject karna hai?")) return;
+    try {
+      await update(ref(db, "joinRequests/" + uid), { status: "rejected" });
+      showToast("Rejected", "Join request rejected.");
+    } catch (e) { alert("Reject error: " + e.message); }
+  };
+
+  $("memberSearch").oninput = renderMembers;
+
+  function renderMembers() {
+    const q = $("memberSearch").value.toLowerCase();
+    const list = Object.entries(membersData).filter(([, m]) =>
+      m && m.status === "approved" && String(m.fullName || m.name || "").toLowerCase().includes(q)
+    );
+    if (!list.length) {
+      $("allMembersList").innerHTML = `<div class="empty">No approved members found</div>`;
+      return;
+    }
+    $("allMembersList").innerHTML = list.map(([uid, m]) => `
+      <div class="card-item">
+        <div class="card-name">${safe(m.fullName || m.name || "Member")}</div>
+        <div class="card-meta">ID: ${safe(m.memberID || "-")} • ${isOnline(uid) ? "🟢 Online" : "Offline"}<br>UID: ${safe(uid)}</div>
+        <div class="btn-row">
+          <button class="btn-sm btn-remove" onclick="removeMember('${safe(uid)}')">Remove Member</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.removeMember = async uid => {
+    if (!currentAdmin || !confirm("Is member ko remove karna hai?")) return;
+    try {
+      await update(ref(db, "members/" + uid), { status: "removed" });
+      showToast("Removed", "Member removed successfully.");
+    } catch (e) { alert("Remove error: " + e.message); }
+  };
+
+  function renderMessages() {
+    const entries = Object.entries(messagesData).sort((a, b) => (a[1]?.createdAt || 0) - (b[1]?.createdAt || 0));
+    if (!entries.length) {
+      $("chatFeed").innerHTML = `<div class="empty">No messages yet. Start the discussion!</div>`;
+      return;
+    }
+    $("chatFeed").innerHTML = entries.map(([id, m]) => {
+      const mine = m.senderUid === ADMIN_UID;
+      const roleClass = mine ? "admin" : "member";
+      const roleText = mine ? "ADMIN" : "MEMBER";
+      const name = m.username || (mine ? "RTU ADMIN" : "Member");
+      const initial = name.charAt(0).toUpperCase();
+      const time = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      const quote = m.replyToId ? `<div class="reply-quote">↩ ${safe(m.replyToUsername)}: ${safe(m.replyToText)}</div>` : "";
+      const photo = (m.mediaType === "photo" && m.mediaUrl)
+        ? `<img src="${safe(m.mediaUrl)}" class="msg-img" loading="lazy" onclick="openImg('${safe(m.mediaUrl)}','${safe(m.mediaName || "rtu_photo.jpg")}')" />`
+        : "";
+      const text = (m.mediaType === "photo" && m.mediaUrl && m.text === "📷 Photo") ? "" : `<div class="msg-text">${safe(m.text || "")}</div>`;
+      return `
+        <div class="msg ${mine ? "mine" : ""}">
+          <div class="avatar">${safe(initial)}</div>
+          <div class="bubble">
+            <div class="msg-head">
+              <span class="sender">${safe(name)}</span>
+              <span class="tag ${roleClass}">${roleText}</span>
+              <span class="time">${time}</span>
+            </div>
+            ${quote}${photo}${text}
+            <div class="msg-actions">
+              <button onclick="startReply('${safe(id)}')">↩ Reply</button>
+              <button class="del-btn" onclick="deleteMsg('${safe(id)}')">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+    $("chatFeed").scrollTop = $("chatFeed").scrollHeight;
+  }
+
+  window.startReply = id => {
+    const m = messagesData[id]; if (!m) return;
+    replyData = { id, username: m.username || "Member", text: m.text || "Photo" };
+    $("replyName").textContent = "Replying to " + replyData.username;
+    $("replyText").textContent = replyData.text;
+    $("replyPreview").style.display = "block";
+    $("msgInput").focus();
+  };
+  $("cancelReply").onclick = () => { replyData = null; $("replyPreview").style.display = "none"; };
+
+  window.deleteMsg = async id => {
+    if (!currentAdmin || !confirm("Delete this message?")) return;
+    try { await remove(ref(db, "messages/" + id)); } catch (e) { alert("Delete error: " + e.message); }
+  };
+
+  function setComposer(on) { $("msgInput").disabled = !on; $("sendBtn").disabled = !on; $("photoBtn").disabled = !on; }
+
+  async function sendText() {
+    if (!currentAdmin || uploading) return;
+    const text = $("msgInput").value.trim(); if (!text) return;
+    setComposer(false);
+    try {
+      const payload = { senderUid: ADMIN_UID, username: "RTU ADMIN", text, createdAt: Date.now() };
+      if (replyData) { payload.replyToId = replyData.id; payload.replyToUsername = replyData.username; payload.replyToText = replyData.text; }
+      await set(push(ref(db, "messages")), payload);
+      $("msgInput").value = ""; replyData = null; $("replyPreview").style.display = "none";
+    } catch (e) { alert("Send error: " + e.message); }
+    finally { setComposer(true); }
+  }
+
+  $("sendBtn").onclick = sendText;
+  $("msgInput").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
+
+  $("emojiToggle").onclick = () => $("emojiBar").classList.toggle("open");
+  $("emojiBar").onclick = e => { if (e.target.tagName === "SPAN") { $("msgInput").value += e.target.textContent; $("msgInput").focus(); } };
+
+  $("photoBtn").onclick = () => $("photoInput").click();
+  $("photoInput").onchange = async e => {
+    const file = e.target.files[0]; if (!file || !currentAdmin || uploading) return;
+    uploading = true; setComposer(false);
+    try {
+      const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: fd });
+      const data = await res.json();
+      if (!data.secure_url) throw new Error("Upload failed");
+      const payload = { senderUid: ADMIN_UID, username: "RTU ADMIN", text: "📷 Photo", mediaType: "photo", mediaUrl: data.secure_url, mediaName: file.name || "photo.jpg", createdAt: Date.now() };
+      if (replyData) { payload.replyToId = replyData.id; payload.replyToUsername = replyData.username; payload.replyToText = replyData.text; }
+      await set(push(ref(db, "messages")), payload);
+      replyData = null; $("replyPreview").style.display = "none";
+    } catch (err) { alert("Upload error: " + err.message); }
+    finally { uploading = false; setComposer(true); $("photoInput").value = ""; }
+  };
+</script>
+</body>
+</html>
