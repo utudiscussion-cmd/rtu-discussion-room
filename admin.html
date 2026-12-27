@@ -176,6 +176,26 @@
     box-shadow: 0 0 8px rgba(56, 189, 248, 0.15);
   }
   .ai-label { font-size: 9.5px; font-weight: 800; color: #38bdf8; margin-bottom: 3px; text-transform: uppercase; }
+  .suno-btn {
+    margin-top: 7px; padding: 4px 9px; border-radius: 6px; border: 1px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  /* Tools & Google Search Styles */
+  .tools-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;
+  }
+  .tool-card {
+    background: var(--surface); border: 1px solid #38bdf8;
+    border-radius: 12px; padding: 12px; text-decoration: none; color: var(--text);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.15); display: flex; flex-direction: column; gap: 4px;
+  }
+  .tool-card strong { font-size: 13px; color: #e0f2fe; }
+  .tool-card span { font-size: 10.5px; color: var(--muted); }
+  .google-bar {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
 
   .chat-feed {
     flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
@@ -324,6 +344,7 @@
   <nav class="tabs">
     <button class="tab" data-tab="chartPanel">Chart</button>
     <button class="tab" data-tab="aiPanel">RTU Ai</button>
+    <button class="tab" data-tab="toolsPanel">Tools</button>
     <button class="tab active" data-tab="chatPanel">Live Chat</button>
     <button class="tab" data-tab="reqPanel">Requests (<span id="reqCount">0</span>)</button>
     <button class="tab" data-tab="membersPanel">Members (<span id="memCount">0</span>)</button>
@@ -345,24 +366,75 @@
     <div class="tv-wrap" id="tvChartContainer"></div>
   </section>
 
-  <!-- RTU Ai Panel -->
+  <!-- RTU Ai Panel (Voice-to-Voice Hindi) -->
   <section class="panel" id="aiPanel">
     <div class="chart-toolbar">
       <span style="font-size:12px;font-weight:700;color:#38bdf8;">RTU Ai Assistant</span>
-      <button class="hide-bar-btn" id="hideAiBtn" type="button">Hide AI</button>
+      <button class="sym-btn active" id="voiceToggleBtn" type="button" style="margin-left:auto;">🔊 Voice ON</button>
+      <button class="hide-bar-btn" id="hideAiBtn" type="button" style="margin-left:4px;">Hide AI</button>
     </div>
     <div class="ai-feed" id="aiFeed">
       <div class="ai-msg bot">
         <div class="ai-label">RTU Ai</div>
-        Hello! Main RTU Ai hoon. Trading, charts, ya koi bhi sawal puchhein.
+        <div class="ai-text">Main RTU Ai, kya madad karun aapka?</div>
+        <button class="suno-btn" type="button" onclick="speakHindi('Main RTU Ai, kya madad karun aapka?')">🔊 Suno</button>
       </div>
     </div>
     <footer class="composer">
+      <button class="icon-btn" id="aiMicBtn" title="Bol kar puchhein">🎤</button>
       <div class="input-wrap">
-        <input type="text" id="aiInput" placeholder="Ask RTU Ai anything..." maxlength="1000" />
+        <input type="text" id="aiInput" placeholder="Ask RTU Ai or tap mic..." maxlength="1000" />
       </div>
       <button class="send-btn" id="aiSendBtn" title="Ask">➤</button>
     </footer>
+  </section>
+
+  <!-- Tools Panel (Google Search + Quick Links) -->
+  <section class="panel" id="toolsPanel">
+    <div class="chart-toolbar">
+      <span style="font-size:12px;font-weight:700;color:#38bdf8;">🌐 Trading Quick Links & Hub</span>
+      <button class="hide-bar-btn" id="hideToolsBtn" type="button">Hide</button>
+    </div>
+    <div class="list-area">
+      <div class="google-bar">
+        <input id="googleQuery" type="text" placeholder="Search on Google..." class="search-box" style="margin:0;flex:1;" />
+        <button id="googleSearchBtn" class="btn-sm" type="button" style="background:var(--accent);white-space:nowrap;">🔍 Search</button>
+      </div>
+      <div class="tools-grid">
+        <a class="tool-card" href="https://www.nseindia.com/" target="_blank" rel="noopener">
+          <strong>NSE India ↗</strong>
+          <span>Live Market Data</span>
+        </a>
+        <a class="tool-card" href="https://www.moneycontrol.com/" target="_blank" rel="noopener">
+          <strong>Moneycontrol ↗</strong>
+          <span>News & Analysis</span>
+        </a>
+        <a class="tool-card" href="https://www.screener.in/" target="_blank" rel="noopener">
+          <strong>Screener.in ↗</strong>
+          <span>Stock Fundamentals</span>
+        </a>
+        <a class="tool-card" href="https://in.investing.com/economic-calendar/" target="_blank" rel="noopener">
+          <strong>Investing.com ↗</strong>
+          <span>Economic Calendar</span>
+        </a>
+        <a class="tool-card" href="https://www.tradingview.com/" target="_blank" rel="noopener">
+          <strong>TradingView ↗</strong>
+          <span>Full Chart Portal</span>
+        </a>
+        <a class="tool-card" href="https://kite.zerodha.com/" target="_blank" rel="noopener">
+          <strong>Zerodha Kite ↗</strong>
+          <span>Broker Login</span>
+        </a>
+        <a class="tool-card" href="https://www.nseindia.com/option-chain" target="_blank" rel="noopener">
+          <strong>Option Chain ↗</strong>
+          <span>NSE OI Data</span>
+        </a>
+        <a class="tool-card" href="https://www.google.com/finance/" target="_blank" rel="noopener">
+          <strong>Global Market ↗</strong>
+          <span>World Indices</span>
+        </a>
+      </div>
+    </div>
   </section>
 
   <!-- Chat Panel -->
@@ -426,8 +498,61 @@
   let replyData = null, listenersStarted = false, uploading = false, unread = 0;
   let initialMsgsLoaded = false, lastMsgKey = "";
   let chartLoaded = false, currentSym = "BINANCE:BTCUSDT";
+  let voiceOn = true;
 
-  // Pull-to-Refresh (Slide down anywhere at top to refresh)
+  // Hindi Text-to-Speech
+  window.speakHindi = function(text) {
+    if (!voiceOn || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(String(text || "").replace(/[#*`_]/g, ""));
+      msg.lang = "hi-IN";
+      msg.rate = 1.0;
+      msg.pitch = 1.0;
+      window.speechSynthesis.speak(msg);
+    } catch (e) {}
+  };
+
+  $("voiceToggleBtn").onclick = () => {
+    voiceOn = !voiceOn;
+    $("voiceToggleBtn").textContent = voiceOn ? "🔊 Voice ON" : "🔇 Voice OFF";
+    $("voiceToggleBtn").classList.toggle("active", voiceOn);
+    if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+
+  // Mic (Speech-to-Text) -> auto send
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    const rec = new SpeechRecognition();
+    rec.lang = "hi-IN";
+    $("aiMicBtn").onclick = () => {
+      try {
+        rec.start();
+        $("aiMicBtn").textContent = "🔴";
+      } catch (e) { $("aiMicBtn").textContent = "🎤"; }
+    };
+    rec.onresult = e => {
+      const spoken = e.results?.[0]?.[0]?.transcript || "";
+      $("aiInput").value = spoken;
+      $("aiMicBtn").textContent = "🎤";
+      if (spoken.trim()) askRtuAi();
+    };
+    rec.onerror = () => { $("aiMicBtn").textContent = "🎤"; };
+    rec.onend = () => { $("aiMicBtn").textContent = "🎤"; };
+  } else {
+    $("aiMicBtn").onclick = () => alert("Is browser mein mic voice support available nahi hai.");
+  }
+
+  // Google Search
+  function doGoogleSearch() {
+    const q = $("googleQuery").value.trim();
+    if (!q) return;
+    window.open("https://www.google.com/search?q=" + encodeURIComponent(q), "_blank", "noopener");
+  }
+  $("googleSearchBtn").onclick = doGoogleSearch;
+  $("googleQuery").addEventListener("keydown", e => { if (e.key === "Enter") doGoogleSearch(); });
+
+  // Pull-to-Refresh
   let ptrStartY = 0, ptrPulling = false;
   document.addEventListener("touchstart", e => {
     const scroller = e.target.closest(".chat-feed, .ai-feed, .list-area");
@@ -498,6 +623,9 @@
     if (tabId === "chartPanel" && !chartLoaded) {
       loadTradingView(currentSym);
     }
+    if (tabId === "aiPanel") {
+      speakHindi("Main RTU Ai, kya madad karun aapka?");
+    }
   }
 
   function loadTradingView(symbol) {
@@ -526,7 +654,7 @@
     btn.onclick = () => {
       const target = btn.dataset.tab;
       const isActive = btn.classList.contains("active");
-      if (isActive && (target === "chartPanel" || target === "aiPanel")) {
+      if (isActive && (target === "chartPanel" || target === "aiPanel" || target === "toolsPanel")) {
         activateTab("chatPanel");
       } else {
         activateTab(target);
@@ -536,10 +664,11 @@
 
   $("hideChartBtn").onclick = () => activateTab("chatPanel");
   $("hideAiBtn").onclick = () => activateTab("chatPanel");
+  $("hideToolsBtn").onclick = () => activateTab("chatPanel");
 
-  document.querySelectorAll(".sym-btn").forEach(b => {
+  document.querySelectorAll(".sym-btn[data-sym]").forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll(".sym-btn").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".sym-btn[data-sym]").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
       chartLoaded = false;
       loadTradingView(b.dataset.sym);
@@ -573,13 +702,23 @@
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",
-          messages: [{ role: "user", content: q }]
+          messages: [
+            { role: "system", content: "You are RTU Ai, a helpful assistant. Reply briefly and clearly in Hindi or Hinglish." },
+            { role: "user", content: q }
+          ]
         })
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message || "API Error");
       const reply = data?.choices?.[0]?.message?.content || "Koi jawab nahi mila.";
-      bDiv.innerHTML = `<div class="ai-label">RTU Ai</div>${safe(reply)}`;
+      bDiv.innerHTML = `<div class="ai-label">RTU Ai</div><div class="ai-text">${safe(reply)}</div>`;
+      const sBtn = document.createElement("button");
+      sBtn.className = "suno-btn";
+      sBtn.type = "button";
+      sBtn.textContent = "🔊 Suno";
+      sBtn.onclick = () => speakHindi(reply);
+      bDiv.appendChild(sBtn);
+      speakHindi(reply);
     } catch (err) {
       bDiv.innerHTML = `<div class="ai-label">RTU Ai</div>Error: ${safe(err.message)}`;
     } finally {
