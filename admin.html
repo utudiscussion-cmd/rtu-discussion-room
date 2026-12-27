@@ -15,7 +15,6 @@
     --muted: #94a3b8;
     --accent: #3b82f6;
     --accent-glow: rgba(59, 130, 246, 0.35);
-    --cyan-glow: rgba(56, 189, 248, 0.45);
     --green: #22c55e;
     --danger: #ef4444;
   }
@@ -35,7 +34,6 @@
   }
   .hidden { display: none !important; }
 
-  /* Toast Notifications */
   .toast-wrap {
     position: fixed; top: 10px; left: 12px; right: 12px; z-index: 10000;
     pointer-events: none; display: flex; flex-direction: column; gap: 8px;
@@ -51,7 +49,6 @@
   .toast-text { font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .toast-close { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
 
-  /* Login Page */
   #loginPage {
     min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
   }
@@ -79,7 +76,6 @@
   .btn-login:disabled { opacity: 0.55; }
   .login-err { margin-top: 12px; font-size: 12px; color: #fca5a5; word-break: break-word; }
 
-  /* Dashboard */
   #dashboard { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .header {
     background: rgba(19, 28, 49, 0.96); border-bottom: 1px solid var(--border);
@@ -110,7 +106,6 @@
     padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
 
-  /* Highlighted Glowing Tabs */
   .tabs {
     display: flex; gap: 6px; padding: 8px 8px; background: rgba(11, 17, 32, 0.96);
     border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
@@ -132,11 +127,9 @@
     box-shadow: 0 0 14px rgba(59, 130, 246, 0.75), inset 0 1px 0 rgba(255,255,255,0.3);
   }
 
-  /* Panels */
   .panel { display: none; flex: 1; min-height: 0; flex-direction: column; }
   .panel.active { display: flex; }
 
-  /* Chart Panel */
   .chart-toolbar {
     display: flex; gap: 6px; padding: 8px 10px; background: var(--surface);
     border-bottom: 1px solid var(--border); align-items: center; overflow-x: auto; flex-shrink: 0;
@@ -156,7 +149,6 @@
   }
   .tv-wrap { flex: 1; min-height: 0; width: 100%; background: #0b1120; }
 
-  /* RTU Ai Panel */
   .ai-feed {
     flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
   }
@@ -173,7 +165,6 @@
   }
   .ai-label { font-size: 9.5px; font-weight: 800; color: #38bdf8; margin-bottom: 3px; text-transform: uppercase; }
 
-  /* Chat Feed */
   .chat-feed {
     flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
   }
@@ -208,7 +199,6 @@
   .msg-actions button { background: none; border: 0; color: #93c5fd; font-size: 10.5px; cursor: pointer; padding: 0; }
   .msg-actions .del-btn { color: #f87171; }
 
-  /* Reply Preview */
   .reply-preview {
     display: none; position: relative; padding: 7px 36px 7px 12px;
     background: var(--surface); border-top: 1px solid var(--border); border-left: 3px solid var(--accent);
@@ -218,7 +208,6 @@
   .reply-preview span { display: block; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .reply-cancel { position: absolute; right: 10px; top: 6px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
 
-  /* Emoji Bar */
   .emoji-bar {
     display: none; background: var(--surface); border-top: 1px solid var(--border);
     padding: 7px 10px; gap: 10px; overflow-x: auto; font-size: 21px; flex-shrink: 0;
@@ -226,7 +215,6 @@
   .emoji-bar.open { display: flex; }
   .emoji-bar span { cursor: pointer; }
 
-  /* Composer */
   .composer {
     background: rgba(19, 28, 49, 0.96); border-top: 1px solid var(--border);
     padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
@@ -251,7 +239,6 @@
   }
   .send-btn:disabled, .icon-btn:disabled { opacity: 0.45; }
 
-  /* Cards for Requests & Members */
   .list-area { flex: 1; overflow-y: auto; padding: 12px; }
   .card-item {
     background: var(--surface); border: 1px solid var(--border);
@@ -272,7 +259,6 @@
   }
   .empty { text-align: center; color: var(--muted); padding: 36px 10px; font-size: 13px; }
 
-  /* Image Modal */
   .img-modal {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92);
     display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -293,7 +279,6 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 
-<!-- Login Screen -->
 <div id="loginPage">
   <div class="login-card">
     <img src="https://i.ibb.co/cVDcT1Z/markup-22354.png" class="login-logo" alt="RTU" />
@@ -306,7 +291,6 @@
   </div>
 </div>
 
-<!-- Dashboard -->
 <div id="dashboard" class="hidden">
   <header class="header">
     <div class="brand">
@@ -338,10 +322,11 @@
       <button class="sym-btn active" data-sym="BINANCE:BTCUSDT">BTC</button>
       <button class="sym-btn" data-sym="BINANCE:ETHUSDT">ETH</button>
       <button class="sym-btn" data-sym="OANDA:XAUUSD">GOLD</button>
-      <button class="sym-btn" data-sym="CAPITALCOM:NIFTY50">NIFTY 50</button>
+      <button class="sym-btn" data-sym="TVC:NIFTY">NIFTY</button>
       <button class="sym-btn" data-sym="BSE:SENSEX">SENSEX</button>
-      <button class="sym-btn" data-sym="BSE:BANKEX">BANK</button>
+      <button class="sym-btn" data-sym="BSE:BANKEX">BANKEX</button>
       <button class="sym-btn" data-sym="BSE:RELIANCE">RELIANCE</button>
+      <button class="sym-btn" data-sym="BSE:HDFCBANK">HDFC</button>
       <button class="hide-bar-btn" id="hideChartBtn" type="button">Hide Chart</button>
     </div>
     <div class="tv-wrap" id="tvChartContainer"></div>
@@ -391,12 +376,10 @@
     </footer>
   </section>
 
-  <!-- Requests Panel -->
   <section class="panel" id="reqPanel">
     <div class="list-area" id="reqList"><div class="empty">Loading requests...</div></div>
   </section>
 
-  <!-- Members Panel -->
   <section class="panel" id="membersPanel">
     <div class="list-area">
       <input type="text" class="search-box" id="memberSearch" placeholder="Search approved members..." />
@@ -405,7 +388,6 @@
   </section>
 </div>
 
-<!-- Image Preview Modal -->
 <div class="img-modal" id="imgModal">
   <img id="modalImg" src="" alt="Preview" />
   <div class="img-modal-actions">
@@ -424,7 +406,7 @@
   const LOGO_URL = "https://i.ibb.co/cVDcT1Z/markup-22354.png";
   const CLOUDINARY_CLOUD_NAME = "ahowboir";
   const CLOUDINARY_UPLOAD_PRESET = "rtu_chat";
-  const GEMINI_API_KEY = "AQ.Ab8RN6J4hjsC5UfTgjiZ14Ih-dDrDgwc6GmV2tzgxBFC-oFXLg";
+  const GEMINI_API_KEY = "AQ.Ab8RN6I6oMTCNOnkxX2f8-xYRsq8FDEt2OXyg3XLGexNCR15Aw";
 
   const $ = id => document.getElementById(id);
   let currentAdmin = null, membersData = {}, presenceData = {}, requestsData = {}, messagesData = {};
@@ -496,7 +478,6 @@
     }
   }
 
-  // Tabs with Toggle Behavior for Chart & RTU Ai
   document.querySelectorAll(".tab").forEach(btn => {
     btn.onclick = () => {
       const target = btn.dataset.tab;
@@ -521,7 +502,7 @@
     };
   });
 
-  // RTU Ai Chat Logic (Header fix for AQ.Ab8 auth keys)
+  // RTU Ai Chat Logic (gemini-3.8-flash + x-goog-api-key header)
   async function askRtuAi() {
     const q = $("aiInput").value.trim();
     if (!q) return;
@@ -540,11 +521,11 @@
     $("aiFeed").scrollTop = $("aiFeed").scrollHeight;
 
     try {
-      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY
+          "x-goog-api-key": AQ.Ab8RN6I6oMTCNOnkxX2f8-xYRsq8FDEt2OXyg3XLGexNCR15Aw
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: q }] }]
@@ -564,7 +545,6 @@
   $("aiSendBtn").onclick = askRtuAi;
   $("aiInput").addEventListener("keydown", e => { if (e.key === "Enter") askRtuAi(); });
 
-  // Image Modal
   window.openImg = (url, name) => {
     $("modalImg").src = url;
     $("modalDownload").href = url.includes("/upload/") ? url.replace("/upload/", "/upload/fl_attachment/") : url;
@@ -574,7 +554,6 @@
   $("modalClose").onclick = () => { $("imgModal").classList.remove("open"); $("modalImg").src = ""; };
   $("imgModal").onclick = e => { if (e.target === $("imgModal")) $("modalClose").click(); };
 
-  // Auth
   $("loginBtn").onclick = async () => {
     const email = $("email").value.trim(), pass = $("password").value;
     if (!email || !pass) { $("loginErr").textContent = "Email aur password dono bharein."; return; }
